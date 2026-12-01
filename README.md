@@ -34,19 +34,20 @@ On DVS128, AFDC cuts validation spikes by 5.82% versus the checkpoint (p < 0.001
 
 Joint threshold-and-leak search beats threshold-only and leak-only calibration on both datasets (Holm p < 0.001). Removing scale decay, anchor repair, or layer-paired crossover does not separate from full AFDC at D = 4.
 
-The full write-up is `Proposed_Solution_and_Experimentation_Sections_3_4.pdf`. `Overleaf_Sections_3_4_Submission.zip` is the Overleaf upload.
+The full write-up is `docs/Proposed_Solution_and_Experimentation_Sections_3_4.pdf`. `docs/Overleaf_Sections_3_4_Submission.zip` is the Overleaf upload.
 
 ## Layout
 
 ```
-section4/src/            AFDC, PSO, random, local search, LIF, stats, report writer
-section4/tests/          20 unit tests, including the Section 3 numerical walkthrough
-section4/checkpoints/    frozen N-MNIST and DVS128 checkpoints
-section4/results/        540 seed logs and summary.json
-section4/figures/        convergence, boxplots, and ablations (pdf, svg, png)
-section4/data/processed/ split indices, labels, and encoding metadata
-section4/run_section4.py prepare | train | search | all
-section4/write_section4.py rebuild Section 4 from the logs
+src/                 AFDC, PSO, random, local search, LIF, stats, report writer
+tests/               20 unit tests, including the Section 3 numerical walkthrough
+checkpoints/         frozen N-MNIST and DVS128 checkpoints
+results/             540 seed logs and summary.json
+figures/             convergence, boxplots, and ablations (pdf, svg, png)
+data/processed/      split indices, labels, and encoding metadata
+run_section4.py      prepare | train | search | all
+write_section4.py    rebuild Section 4 from the logs
+docs/                Sections 3 and 4 (PDF, TeX, and the Overleaf zip)
 ```
 
 ## Setup
@@ -64,15 +65,15 @@ pip install -r requirements.txt
 These commands do not need the raw datasets. The frame tensors are not in git; the logs, checkpoints, split indices, and figures are.
 
 ```bash
-python3 -m unittest discover -s section4/tests -v
-python3 section4/write_section4.py
+python3 -m unittest discover -s tests -v
+python3 write_section4.py
 ```
 
-`write_section4.py` rewrites `section4_experiments.tex`, the figures, and the Overleaf zip. It refuses the TeX file if any numeral is not present in the logs.
+`write_section4.py` rewrites `docs/section4_experiments.tex`, the figures, and the Overleaf zip. It refuses the TeX file if any numeral is not present in the logs.
 
 ## Rerun the search
 
-Put the official archives in `section4/data/` and leave the DVS128 archives compressed. The loader reads them from the tar.gz. Expected MD5 checksums are in `section4/run_section4.py`:
+Put the official archives in `data/` and leave the DVS128 archives compressed. The loader reads them from the tar.gz. Expected MD5 checksums are in `run_section4.py`:
 
 ```
 nmnist_train.zip   20959b8e626244a1b502305a9e6e2031
@@ -84,10 +85,10 @@ dvs_test.tar.gz    56070e45dadaa85fff82e0fbfbc06de5
 N-MNIST is the saccade-converted dataset of Orchard et al. (Frontiers in Neuroscience, 2015). DVS128 Gesture is the IBM event-camera gesture set of Amir et al. (CVPR 2017).
 
 ```bash
-python3 section4/run_section4.py prepare nmnist
-python3 section4/run_section4.py train nmnist
-python3 section4/run_section4.py search nmnist
-python3 section4/run_section4.py all dvs
+python3 run_section4.py prepare nmnist
+python3 run_section4.py train nmnist
+python3 run_section4.py search nmnist
+python3 run_section4.py all dvs
 ```
 
 `search` skips a seed whose log already has 620 evaluations and a held floor. Training uses seed 2026 and does not read the validation split. The test split is read only after a search returns.

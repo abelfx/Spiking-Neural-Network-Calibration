@@ -17,7 +17,7 @@ Eyasu Getaneh, Tsedeke Techane\\[0.3em]
 \begin{document}
 \maketitle
 \noindent
-This standalone document contains Section~4, continuing the section, figure, table, and reference numbering of Sections~2 and~3. Every empirical measurement in the text and tables is generated directly from the saved 30-seed JSON logs and audited by \emph{section4/src/report.py}.
+This standalone document contains Section~4, continuing the section, figure, table, and reference numbering of Sections~2 and~3. Every empirical measurement in the text and tables is generated directly from the saved 30-seed JSON logs and audited by \emph{src/report.py}.
 
 \section{Experimental Evaluation}
 \label{sec:experiments}
@@ -111,12 +111,12 @@ Pairwise baseline outcomes on N-MNIST (Table~\ref{tab:wilcoxon_nmnist}): AFDC's 
 On the sealed test split (10000 samples, 99.81\% event coverage, test class counts 892--1135), AFDC lowered mean spikes per sample from 120.28 to 97.55 $\pm$ 0.85 (-18.90\%). Mean test synaptic operations per sample were 34508.6 for AFDC versus 34707.0 for the checkpoint. Mean sealed-test accuracy was 94.10\% $\pm$ 0.11\% against 94.82\% for the checkpoint, with 30 of 30 seeds remaining within 1.00 percentage point of checkpoint test accuracy. AFDC's mean test spike total is lower than Constrained PSO (AFDC lower on 20/30 seeds, raw $p=0.026$, Holm $p=0.026$, 30 nonzero pairs). AFDC's mean test spike total is lower than Uniform random (AFDC lower on 29/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is lower than Local Gaussian $(1+1)$ (AFDC lower on 23/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.88\linewidth]{section4/figures/convergence_nmnist.pdf}
+\includegraphics[width=0.88\linewidth]{../figures/convergence_nmnist.pdf}
 \caption{Baseline convergence trajectories on N-MNIST: mean best feasible validation spikes per sample ($\pm 1$ SD shaded band across 30 seeds) over all 620 validation evaluations, anchored at the checkpoint at evaluation 1.}\label{fig:conv_nmnist}
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.96\linewidth]{section4/figures/boxplot_nmnist.pdf}
+\includegraphics[width=0.96\linewidth]{../figures/boxplot_nmnist.pdf}
 \caption{Distribution of final validation and sealed-test spikes per sample across all 30 seeds on N-MNIST (box interquartile range, median bar, whiskers, jittered individual seeds, and dashed checkpoint reference).}\label{fig:box_nmnist}
 \end{figure}
 
@@ -179,12 +179,12 @@ Pairwise baseline outcomes on DVS128 Gesture (Table~\ref{tab:wilcoxon_dvs}): AFD
 On the sealed test split (264 samples, 84.15\% event coverage, test class counts 24--24), AFDC lowered mean spikes per sample from 222.91 to 210.24 $\pm$ 0.35 (-5.68\%). Mean test synaptic operations per sample were 1211043.6 for AFDC versus 1211054.9 for the checkpoint. Mean sealed-test accuracy was 52.55\% $\pm$ 0.34\% against 54.92\% for the checkpoint, with 0 of 30 seeds remaining within 1.00 percentage point of checkpoint test accuracy. AFDC's mean test spike total is higher than Constrained PSO (AFDC lower on 16/30 seeds, raw $p=0.358$, Holm $p=0.716$, 29 nonzero pairs). AFDC's mean test spike total is lower than Uniform random (AFDC lower on 28/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is higher than Local Gaussian $(1+1)$ (AFDC lower on 13/30 seeds, raw $p=0.561$, Holm $p=0.716$, 28 nonzero pairs). AFDC's mean test spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.88\linewidth]{section4/figures/convergence_dvs.pdf}
+\includegraphics[width=0.88\linewidth]{../figures/convergence_dvs.pdf}
 \caption{Baseline convergence trajectories on DVS128 Gesture: mean best feasible validation spikes per sample ($\pm 1$ SD shaded band across 30 seeds) over all 620 validation evaluations, anchored at the checkpoint at evaluation 1.}\label{fig:conv_dvs}
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.96\linewidth]{section4/figures/boxplot_dvs.pdf}
+\includegraphics[width=0.96\linewidth]{../figures/boxplot_dvs.pdf}
 \caption{Distribution of final validation and sealed-test spikes per sample across all 30 seeds on DVS128 Gesture (box interquartile range, median bar, whiskers, jittered individual seeds, and dashed checkpoint reference).}\label{fig:box_dvs}
 \end{figure}
 
@@ -209,14 +209,14 @@ Table~\ref{tab:ablation} and Figure~\ref{fig:ablation_p2} evaluate RQ3 by isolat
 Figure~\ref{fig:ablation_ops} and the lower rows of Table~\ref{tab:ablation} test the three internal differential-evolution design choices. On N-MNIST: AFDC's mean validation spike total is higher than AFDC, constant $F$ (AFDC lower on 14/30 seeds, raw $p=0.294$, Holm $p=0.883$, 30 nonzero pairs). AFDC's mean validation spike total is higher than AFDC, clip-only repair (AFDC lower on 13/30 seeds, raw $p=0.899$, Holm $p=1.000$, 26 nonzero pairs). AFDC's mean validation spike total is higher than AFDC, scalar crossover (AFDC lower on 16/30 seeds, raw $p=0.984$, Holm $p=1.000$, 30 nonzero pairs). On DVS128 Gesture: AFDC's mean validation spike total is higher than AFDC, constant $F$ (AFDC lower on 10/30 seeds, raw $p=0.111$, Holm $p=0.334$, 26 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, clip-only repair (AFDC lower on 17/30 seeds, raw $p=0.140$, Holm $p=0.334$, 28 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, scalar crossover (AFDC lower on 14/30 seeds, raw $p=0.292$, Holm $p=0.334$, 26 nonzero pairs). Across all 6 comparisons in the DE operator family, Holm-adjusted Wilcoxon tests show no statistically significant separation from full AFDC; within a low-dimensional ($D=4$) checkpoint-centered box over 620 evaluations, the empirical gains stem from the accuracy-floored dominance rule and joint $(\vartheta, \beta)$ parameterization rather than secondary boundary-repair or crossover-pairing variations.
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.49\linewidth]{section4/figures/p2_ablation_nmnist.pdf}\hfill
-\includegraphics[width=0.49\linewidth]{section4/figures/p2_ablation_dvs.pdf}
+\includegraphics[width=0.49\linewidth]{../figures/p2_ablation_nmnist.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{../figures/p2_ablation_dvs.pdf}
 \caption{Property P2 ablation trajectories (30 seeds, mean $\pm 1$ SD): joint $(\vartheta, \beta)$ calibration in AFDC versus single-parameter calibration ($\vartheta$-only and $\beta$-only) on N-MNIST (left) and DVS128 Gesture (right).}\label{fig:ablation_p2}
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.49\linewidth]{section4/figures/ablation_nmnist.pdf}\hfill
-\includegraphics[width=0.49\linewidth]{section4/figures/ablation_dvs.pdf}
+\includegraphics[width=0.49\linewidth]{../figures/ablation_nmnist.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{../figures/ablation_dvs.pdf}
 \caption{Differential-evolution operator ablation trajectories (30 seeds, mean $\pm 1$ SD) comparing full AFDC against constant $F$, clip-only repair, and scalar crossover on N-MNIST (left) and DVS128 Gesture (right).}\label{fig:ablation_ops}
 \end{figure}
 

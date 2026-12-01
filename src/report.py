@@ -772,7 +772,7 @@ def _render_ablation_section(summary: dict, ledger: Ledger, fig_prefix: str) -> 
     return "\n\n".join(body_lines)
 
 
-def write_section4_body(summary: dict, fig_prefix: str = "section4/figures"):
+def write_section4_body(summary: dict, fig_prefix: str = "../figures"):
     ledger = Ledger()
     machine = summary["machine"]
     cfg = summary["protocol"]
@@ -852,7 +852,7 @@ def write_section4_body(summary: dict, fig_prefix: str = "section4/figures"):
     return "\n\n".join(parts), ledger.tokens
 
 
-def write_tex(path: Path, summary: dict, fig_prefix: str = "section4/figures"):
+def write_tex(path: Path, summary: dict, fig_prefix: str = "../figures"):
     body, tokens = write_section4_body(summary, fig_prefix=fig_prefix)
     allowed = set(tokens)
     document = f"""\\documentclass[11pt,a4paper]{{article}}
@@ -874,7 +874,7 @@ Eyasu Getaneh, Tsedeke Techane\\\\[0.3em]
 \\begin{{document}}
 \\maketitle
 \\noindent
-This standalone document contains Section~4, continuing the section, figure, table, and reference numbering of Sections~2 and~3. Every empirical measurement in the text and tables is generated directly from the saved 30-seed JSON logs and audited by \\emph{{section4/src/report.py}}.
+This standalone document contains Section~4, continuing the section, figure, table, and reference numbering of Sections~2 and~3. Every empirical measurement in the text and tables is generated directly from the saved 30-seed JSON logs and audited by \\emph{{src/report.py}}.
 
 \\section{{Experimental Evaluation}}
 \\label{{sec:experiments}}

@@ -1,7 +1,7 @@
 """Write Section 4, the unified Sections 3+4 manuscript, and the Overleaf submission zip.
 
 Every empirical numeral in Section 4 is produced directly from the saved 30-seed
-JSON logs and verified by `audit` / `audit_body` in `section4/src/report.py`.
+JSON logs and verified by `audit` / `audit_body` in `src/report.py`.
 """
 
 from __future__ import annotations
@@ -18,7 +18,8 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
+DOCS = ROOT / "docs"
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from report import audit, audit_body, build_summary, write_figures, write_section4_body, write_tex  # noqa: E402
@@ -178,38 +179,39 @@ Kennedy, J., Eberhart, R.: Particle swarm optimization. In: Proc. IEEE Internati
 
 def main():
     summary = build_summary(
-        ROOT / "section4" / "data" / "processed",
-        ROOT / "section4" / "checkpoints",
-        ROOT / "section4" / "results",
+        ROOT / "data" / "processed",
+        ROOT / "checkpoints",
+        ROOT / "results",
         machine_record(),
     )
-    fig_dir = ROOT / "section4" / "figures"
+    fig_dir = ROOT / "figures"
     write_figures(fig_dir, summary)
+    DOCS.mkdir(parents=True, exist_ok=True)
 
-    # 1. Standalone Section 4 TeX
-    tex_path = ROOT / "section4_experiments.tex"
-    allowed = write_tex(tex_path, summary)
+    # 1. Standalone Section 4 TeX. The manuscript lives in docs/, so figures are one level up.
+    tex_path = DOCS / "section4_experiments.tex"
+    allowed = write_tex(tex_path, summary, fig_prefix="../figures")
     found = audit(tex_path, allowed)
 
     # 2. Save slim JSON summary
     slim = json.loads(json.dumps(summary, default=lambda o: None))
     for block in slim["datasets"].values():
         block.pop("curves", None)
-    (ROOT / "section4" / "results" / "summary.json").write_text(json.dumps(slim, indent=2))
+    (ROOT / "results" / "summary.json").write_text(json.dumps(slim, indent=2))
 
-    # 3. Unified Sections 3 + 4 TeX (workspace root)
-    sec3_body = extract_section3_body(ROOT / "section3_proposed_methodology.tex")
-    sec4_root_body, sec4_root_tokens = write_section4_body(summary, fig_prefix="section4/figures")
+    # 3. Unified Sections 3 + 4 TeX
+    sec3_body = extract_section3_body(DOCS / "section3_proposed_methodology.tex")
+    sec4_root_body, sec4_root_tokens = write_section4_body(summary, fig_prefix="../figures")
     audit_body(sec4_root_body, sec4_root_tokens)
     unified_root_tex = build_unified_main(
         sec3_body,
         "\\section{Experimental Evaluation}\n\\label{sec:experiments}\n\n" + sec4_root_body,
     )
-    unified_path = ROOT / "Proposed_Solution_and_Experimentation_Sections_3_4.tex"
+    unified_path = DOCS / "Proposed_Solution_and_Experimentation_Sections_3_4.tex"
     unified_path.write_text(unified_root_tex)
 
-    # 4. Overleaf package folder & zip (`figures/` relative paths)
-    pkg_dir = ROOT / "Overleaf_Sections_3_4_Submission"
+    # 4. Overleaf package folder & zip (`figures/` relative paths inside the zip)
+    pkg_dir = DOCS / "Overleaf_Sections_3_4_Submission"
     if pkg_dir.exists():
         shutil.rmtree(pkg_dir)
     (pkg_dir / "figures").mkdir(parents=True, exist_ok=True)
@@ -230,7 +232,7 @@ def main():
         if fig_file.suffix in {".pdf", ".svg"}:
             shutil.copy2(fig_file, pkg_dir / "figures" / fig_file.name)
 
-    zip_path = ROOT / "Overleaf_Sections_3_4_Submission.zip"
+    zip_path = DOCS / "Overleaf_Sections_3_4_Submission.zip"
     if zip_path.exists():
         zip_path.unlink()
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
