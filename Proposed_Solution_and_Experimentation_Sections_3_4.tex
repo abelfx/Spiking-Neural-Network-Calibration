@@ -1,0 +1,789 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,float,graphicx,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\setlist[enumerate]{itemsep=0.35em,topsep=0.4em}
+\setlist[itemize]{itemsep=0.3em,topsep=0.35em}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\DeclareMathOperator{\Clip}{clip}
+\newcommand{\ckpt}{\mathrm{ckpt}}
+\newcommand{\evalcost}{C_{\mathrm{eval}}}
+\newcommand{\Dval}{D_{\mathrm{val}}}
+\newcommand{\Tsim}{T_{\mathrm{sim}}}
+\emergencystretch=1.5em
+
+\title{Derivative-Free Calibration of Spiking Neural Network\\
+Thresholds and Leak\\[0.55em]
+\large Proposed Methodology and Experimental Evaluation (Sections 3 \& 4)}
+\author{Feven Issayas, Abel Tesfa, Abenezer Solomon, Dagmawi Kassa,\\
+Eyasu Getaneh, Tsedeke Techane\\[0.3em]
+\small School of Information Technology and Engineering, Addis Ababa University, Addis Ababa, Ethiopia}
+\date{}
+
+% Continue section, figure, and table counters directly after Section 2 (PRISMA review: Fig. 1, Table 1)
+\setcounter{section}{2}
+\setcounter{figure}{1}
+\setcounter{table}{1}
+
+\begin{document}
+\maketitle
+
+\section{Proposed Methodology and Mathematical Formulation}
+\label{sec:method}
+
+The research question in Section~2 asks whether a derivative-free search over firing thresholds and membrane leaks can reduce the spike count of a frozen, directly trained spiking network without dropping validation accuracy by more than a preset amount. This section defines that search. We call it accuracy-floored differential calibration (AFDC).
+
+AFDC takes a checkpoint whose weights are already trained and treats those weights as constants. Each spiking layer contributes two continuous coordinates, its firing threshold and its membrane leak. Differential evolution proposes new coordinate vectors \cite{storn1997,das2011}. A proposal replaces its parent only when a fixed comparison says that it is better. The comparison admits a proposal only if validation accuracy stays within a drop chosen before the first generation, and it ranks admitted proposals by spike count. Figure~\ref{fig:pipeline} shows the loop. The test split is never an input to it.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=6pt, text width=9.4cm},
+  arr/.style={-{Latex[length=2.2mm]}, thick},
+  node distance=0.38cm
+]
+\node[box] (a) {Frozen checkpoint $(W_{\ell}, b_{\ell})$. Weights, encoder, readout, reset, and $\Tsim$ stay fixed.};
+\node[box, below=of a] (b) {Encode trained $(\vartheta_{\ell}^{0}, \beta_{\ell}^{0})$ at $z_{1} = \tfrac{1}{2}\mathbf{1} \in [0,1]^{2L}$; sample $N-1$ local Gaussian agents.};
+\node[box, below=of b] (c) {Generation $t$: decay $F_{t}$, apply current-to-best/1 mutation, copy $(\vartheta_{\ell}, \beta_{\ell})$ by layer, and anchor-repair out-of-box coordinates.};
+\node[box, below=of c] (d) {Decode $y_{i} \mapsto (\vartheta(y_{i}), \beta(y_{i}))$ and run one validation forward pass over $\Dval$ (no gradients).};
+\node[box, below=of d] (e) {Feasibility-first selection $\prec$: enforce floor $A(y_{i}) \ge A_{\ckpt} - \delta$ and minimize integer spike count $S(y_{i})$.};
+\node[box, below=of e] (f) {Terminate after $T$ generations ($N(T+1)=620$ evaluations) and return best feasible $(\vartheta,\beta)$, $S$, $A$, and $E$.};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\draw[arr] (c) -- (d);
+\draw[arr] (d) -- (e);
+\draw[arr] (e) -- (f);
+\draw[arr] (e.east) -- ++(0.65,0) |- node[pos=0.25, right, align=left] {Repeat\\$t=1,\ldots,T$} (c.east);
+\end{tikzpicture}
+\caption{System architecture of Accuracy-Floored Differential Calibration (AFDC), from the frozen SNN checkpoint to the calibrated layer-wise threshold and leak parameters. Bound repair executes before the forward pass without invoking the network, and the sealed test split never enters the loop.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Problem Formulation and Fitness Function}
+\label{sec:formulation}
+
+\subsubsection{What is frozen and what is free}
+
+Let the checkpoint be a feedforward network of \(L\) spiking layers trained by surrogate-gradient backpropagation on the training split of the dataset in use. AFDC does not alter the training loss, the surrogate, the encoder, the readout, the simulation length \(\Tsim\), or the reset rule. Those choices are part of the experimental setup and are shared by every solver. The only free variables are the per-layer firing threshold and the per-layer membrane retention.
+
+For layer \(\ell\), neuron \(i\), and time \(t = 1,\ldots,\Tsim\), the leaky integrate-and-fire step is
+\begin{align}
+u_{\ell,i}(0) &= 0, \label{eq:u0}\\
+u_{\ell,i}(t) &= \beta_{\ell}\, u_{\ell,i}(t-1) + \bigl(W_{\ell} s_{\ell-1}(t)\bigr)_{i} + b_{\ell,i}, \label{eq:integrate}\\
+s_{\ell,i}(t) &=
+\begin{cases}
+1 & \text{if } u_{\ell,i}(t) \ge \vartheta_{\ell},\\
+0 & \text{otherwise.}
+\end{cases} \label{eq:spike}
+\end{align}
+Here \(s_{0}(t)\) is the encoded input spike train, \(W_{\ell}\) is the frozen linear map of the layer (a convolution is included in this notation), and \(b_{\ell}\) is the frozen bias. After the spike test, the membrane is reset by the rule stored in the checkpoint. A soft reset is \(u \leftarrow u - s\,\vartheta\); a hard reset is \(u \leftarrow u\,(1-s)\). AFDC does not switch one for the other. Any normalization layer keeps the statistics stored in the checkpoint, and any dropout layer is disabled. No gradient is computed with respect to \(\vartheta\) or \(\beta\).
+
+The membrane coordinate is the retention \(\beta_{\ell} \in (0,1)\), the fraction of the previous membrane carried into the current step. If a checkpoint stores a membrane time constant \(\tau_{\ell}\) instead, it is converted once before the search by \(\beta_{\ell} = \exp(-\Delta t / \tau_{\ell})\) and converted back at the end by \(\tau_{\ell} = -\Delta t / \ln \beta_{\ell}\). A synaptic time constant is not a coordinate. All neurons in a layer share one \(\vartheta_{\ell}\) and one \(\beta_{\ell}\). A separate value per neuron would make the dimension equal to the neuron count. A few hundred forward passes cannot cover that space. One shared pair for the whole network is the other extreme. Mazurek et al.\ sweep a common threshold and membrane time constant rather than a separate pair in each layer \cite{mazurek2026}, while Moro et al.\ report that different layers can use different memory lengths \cite{moro2026}. The decision vector is therefore layer-wise, with dimension
+\begin{equation}
+D = 2L.
+\label{eq:dim}
+\end{equation}
+
+\subsubsection{Normalized coordinates}
+
+Threshold and retention have different units. A raw difference of \(0.1\) is a small move in a threshold near \(1\) and a large move in a retention near \(0.8\). Agents are stored in the unit box \([0,1]^{D}\), and the trained checkpoint is the center of that box. For layer \(\ell\),
+\begin{align}
+\vartheta_{\ell}(z)
+&= \max\Bigl(\vartheta_{\mathrm{lo}},\;
+\vartheta_{\ell}^{0}\bigl[1 + \eta_{\vartheta}(2z_{2\ell-1}-1)\bigr]\Bigr), \label{eq:decode-th}\\
+\beta_{\ell}(z)
+&= \Clip\Bigl(
+\beta_{\ell}^{0}\bigl[1 + \eta_{\beta}(2z_{2\ell}-1)\bigr],\;
+\beta_{\mathrm{lo}},\,\beta_{\mathrm{hi}}\Bigr). \label{eq:decode-beta}
+\end{align}
+At \(z = \tfrac12 \mathbf{1}\), both expressions return the trained values, provided those values already lie inside the safety bounds. The relative widths \(\eta_{\vartheta}\) and \(\eta_{\beta}\) set how far a coordinate may move from the trained neuron. The bounds \(\vartheta_{\mathrm{lo}}>0\) and \(0 < \beta_{\mathrm{lo}} < \beta_{\mathrm{hi}} < 1\) only catch a relative interval that would otherwise leave the range in which a leaky unit is defined. Decoding is deterministic. We write \((\vartheta(z),\beta(z))\) for the full collection of layer values.
+
+\subsubsection{Validation split, spike count, and the floor}
+
+For each dataset, the validation set \(\Dval\) is a class-stratified \(10\%\) of the official training split, drawn once with a fixed seed. The checkpoint is trained on the complementary \(90\%\) only. N-MNIST \cite{orchard2015} and DVS128 Gesture \cite{amir2017} are handled separately, each with its own checkpoint and its own \(\Dval\). The official test split is not passed to the procedure. Every solver compared later must use the same split and the same checkpoint. Otherwise the floor and the spike count refer to different examples.
+
+On a decoded candidate \(z\), one forward pass over \(\Dval\) returns three numbers. The spike total is the integer
+\begin{equation}
+S(z)
+= \sum_{n \in \Dval}
+\sum_{\ell=1}^{L}
+\sum_{t=1}^{\Tsim}
+\sum_{i=1}^{N_{\ell}}
+s_{\ell,i}^{(n)}(t).
+\label{eq:spikes}
+\end{equation}
+The per-sample mean \(S(z)/|\Dval|\) is the quantity named in the research question. Because \(|\Dval|\) is fixed, minimizing \(S(z)\) minimizes that mean, and the integer total avoids ties created by rounding. Accuracy \(A(z) \in [0,1]\) is the fraction of validation examples classified by the checkpoint's own readout. The synaptic-operation total \(E(z)\) counts accumulate operations induced by incoming spikes, using the checkpoint's connectivity. Reported energy is \(E(z)/|\Dval|\). It is a synaptic-operation proxy, not a joule measurement on a device. \(E(z)\) is stored with the selected agent and is not an argument of the comparison. Che et al.\ already combine task score and estimated energy in one selection value, on candidates that inherit weights from a supernetwork \cite{che2024}. Putting \(E\) into the ranking here would repeat that weighted score. Spike count is the objective the research question asks for. It also does not weight a spike by the fan-out of its layer, so a wide layer does not dominate the search merely because its synapses are numerous.
+
+Let \(A_{\ckpt}\) be the validation accuracy of the unmodified checkpoint, measured on \(\Dval\) before generation~1. Let \(\delta > 0\) be an allowed drop chosen before that evaluation and never changed. The floor constraint is
+\begin{equation}
+g(z) = \bigl(A_{\ckpt} - \delta\bigr) - A(z), \qquad g(z) \le 0.
+\label{eq:floor}
+\end{equation}
+The optimization problem solved by the population is
+\begin{equation}
+\begin{aligned}
+\operatorname*{minimize}_{z \in [0,1]^{D}} \quad & S(z) \\
+\operatorname{subject\ to} \quad & g(z) \le 0.
+\end{aligned}
+\label{eq:problem}
+\end{equation}
+The checkpoint itself is feasible, since \(g(\tfrac12\mathbf{1}) = -\delta < 0\). A weighted penalty \(S(z) + \lambda\, g(z)\) is not used. Any \(\lambda > 0\) would allow a further loss of accuracy to buy a further reduction in spikes, which is the exchange Section~2 separates from a preset floor. The floor stays a constraint. The comparison below is the fitness rule that enforces it.
+
+\subsubsection{Comparison rule}
+
+Let a trial \(y\) and a parent \(z\) be two evaluated agents. The trial dominates the parent, written \(y \prec z\), when exactly one of the following holds.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(g(y) \le 0\) and \(g(z) > 0\).
+\item \(g(y) \le 0\), \(g(z) \le 0\), and \(S(y) < S(z)\).
+\item \(g(y) \le 0\), \(g(z) \le 0\), \(S(y) = S(z)\), and \(A(y) > A(z)\).
+\item \(g(y) > 0\), \(g(z) > 0\), and \(g(y) < g(z)\).
+\end{enumerate}
+Rule~(i) is the floor: an infeasible trial never replaces a feasible parent. Rule~(ii) is the objective: among agents that meet the floor, the smaller spike total wins. Rule~(iii) breaks an exact spike tie toward higher accuracy and does not trade a nonzero increase in spikes for accuracy. Rule~(iv) applies only while both agents miss the floor; because the floor value is constant, \(g(y) < g(z)\) is the same statement as \(A(y) > A(z)\). If none of the four holds, the parent is kept. In particular, an equal feasible pair is kept as it is, so a tie does not move the population.
+
+The procedure returns the agent that wins this comparison against every other retained agent, decoded by \eqref{eq:decode-th}--\eqref{eq:decode-beta}. If no trial ever wins, that agent is the checkpoint. AFDC is therefore allowed to report that the checkpoint was not improved. It cannot return a network that violates the floor unless the checkpoint itself did, and the checkpoint does not.
+
+\subsection{Agent State Update Equations}
+\label{sec:updates}
+
+An agent is one normalized vector \(z_{i} \in [0,1]^{D}\) together with the triple \((S_{i}, A_{i}, E_{i})\) from its most recent evaluation. A population of \(N \ge 4\) agents is required so that a target and two distinct donors exist. Donor indices and crossover draws are the only randomness inside a generation. The forward pass has none. Independent runs differ by the seed of this generator.
+
+\subsubsection{Initialization}
+
+Agent~1 is the checkpoint, with no noise. Every other agent is a clipped Gaussian perturbation of that center:
+\begin{equation}
+z_{1} = \tfrac12 \mathbf{1},
+\qquad
+z_{i,d} = \Clip\bigl(\tfrac12 + \varepsilon_{i,d},\, 0,\, 1\bigr),
+\quad
+\varepsilon_{i,d} \sim \mathcal{N}(0,\sigma^{2}),
+\label{eq:init}
+\end{equation}
+for \(i = 2,\ldots,N\) and \(d = 1,\ldots,D\). All \(N\) agents are evaluated once before generation~1. The best agent under \(\prec\) is indexed by \(b\). Because agent~1 is feasible, \(b\) is feasible after initialization, including when \(b \ne 1\).
+
+The local cloud follows the geometry described in Section~2. Useful threshold--leak pairs occupy a bounded operating region between silence and saturation \cite{firmin2024,mazurek2026}. Starting from a uniform draw over the whole box would spend forward passes on that boundary before the population has used the feasible checkpoint it already has.
+
+\subsubsection{Scale factor}
+
+Generation \(t = 1,\ldots,T\) uses one scale factor,
+\begin{equation}
+F_{t} = F_{\max} - (F_{\max} - F_{\min})\,\frac{t}{T}.
+\label{eq:scale}
+\end{equation}
+\(F_{t}\) multiplies both the step toward the best agent and the population-difference step. Early generations take longer steps. Later generations refine. The same linear schedule is the one used for an inertia weight in a particle update. Here it schedules the difference vector, which is already expressed in the normalized coordinates, so threshold and leak share it without a second unit conversion.
+
+\subsubsection{Mutation}
+
+Let \(z_{b}\) be the best agent at the start of the generation. This index is held fixed until every agent has built its trial, so donor choice does not depend on update order. For agent \(i\), draw two donors \(r_{1}\) and \(r_{2}\) uniformly from \(\{1,\ldots,N\}\setminus\{i\}\) with \(r_{1} \ne r_{2}\). The mutant is the current-to-best form \cite{das2011}
+\begin{equation}
+m_{i}
+= z_{i}
++ F_{t}\,(z_{b} - z_{i})
++ F_{t}\,(z_{r_{1}} - z_{r_{2}}).
+\label{eq:mutation}
+\end{equation}
+The first step moves the agent toward a parent that the floor has already accepted. The second step is a direction that the current population actually spans. A particle velocity would add a third state, the velocity, and a feasible parent can be carried off its position by inertia before the comparison runs. Under \eqref{eq:mutation} the parent is not moved until Section~\ref{sec:selection} accepts a trial. Thousif et al.\ already use a particle swarm to search output thresholds, and they search synaptic parameters in the same loop \cite{thousif2024}. The preservation property above is the reason AFDC uses a difference vector instead.
+
+\subsubsection{Layer-paired crossover}
+
+Coordinates of one layer are accepted or rejected together. Draw a forced layer \(\ell_{i}^{\star}\) uniformly from \(\{1,\ldots,L\}\), and draw \(u_{i,\ell} \sim U(0,1)\) for each layer. The trial before bound repair is
+\begin{equation}
+c_{i,\ell} =
+\begin{cases}
+m_{i,\ell} & \text{if } u_{i,\ell} \le CR \text{ or } \ell = \ell_{i}^{\star},\\[0.25em]
+(z_{i})_{\ell} & \text{otherwise,}
+\end{cases}
+\label{eq:crossover}
+\end{equation}
+where \(m_{i,\ell}\) and \((z_{i})_{\ell}\) denote the threshold--leak pair of layer \(\ell\), not a single scalar. The forced layer guarantees that the trial is not a copy of the parent. Pairing keeps a new threshold from being attached to a stale leak of the same layer. With only a few spiking layers, a low crossover rate would often change one layer and leave the rest untouched; \(CR\) is therefore set high, and the floor, not the crossover rate, is what rejects a harmful joint step. Binomial crossover on scalar coordinates is the operation introduced with differential evolution \cite{storn1997}. The layer pair is the change required by a two-parameter neuron.
+
+\subsubsection{Bound repair}
+
+A mutant coordinate may leave \([0,1]\). The corner \(z=(1,0)\) of a layer is the high-threshold, low-retention corner, which is the silent side of the region mapped by Firmin et al.\ and Mazurek et al. Evaluating that corner spends a forward pass on a point the box already identifies. Repair is applied to the crossed coordinate only, before the forward pass:
+\begin{equation}
+y_{i,d} =
+\begin{cases}
+(1-\alpha)\,\Clip(c_{i,d},0,1) + \alpha\, (z_{b})_{d}
+& \text{if } c_{i,d} \notin [0,1],\\[0.35em]
+c_{i,d}
+& \text{if } c_{i,d} \in [0,1].
+\end{cases}
+\label{eq:repair}
+\end{equation}
+The repaired value is a convex combination of the clipped bound and the corresponding coordinate of the best agent, both of which lie in \([0,1]\). Hence \(y_{i,d} \in [0,1]\) with no further projection. Coordinates that never left the box, including coordinates copied from the parent, are unchanged. Repair uses no network evaluation.
+
+\subsubsection{Selection}
+\label{sec:selection}
+
+Each repaired trial is evaluated once. Replacement is synchronous. With \(y_{i}\) the repaired trial of agent \(i\), and with domination decided by the rule in Section~\ref{sec:formulation},
+\begin{equation}
+z_{i} \leftarrow
+\begin{cases}
+y_{i} & \text{if } y_{i} \prec z_{i},\\
+z_{i} & \text{otherwise.}
+\end{cases}
+\label{eq:selection}
+\end{equation}
+The stored \((S_{i},A_{i},E_{i})\) are replaced only in the first branch. After every agent has been considered against its own parent from the start of the generation, \(b\) is recomputed under \(\prec\).
+
+\textit{Guarantee.} Agent~1 is feasible at initialization. A feasible agent is replaced only by a trial that dominates it, and an infeasible trial does not dominate a feasible parent. The population therefore always contains a feasible agent, and the agent returned at termination is feasible. The number of validation forward passes is exactly
+\begin{equation}
+N(T+1),
+\label{eq:budget}
+\end{equation}
+because initialization evaluates \(N\) agents and each generation evaluates \(N\) trials. Repair, crossover, and mutation add none.
+
+Table~\ref{tab:symbols} lists the symbols. Table~\ref{tab:settings} lists the values that are fixed before any test-set evaluation. They are inputs, not measured outcomes. The allowed drop is one percentage point of accuracy. The budget of \(620\) validation forward passes is the figure Section~\ref{sec:experiments} holds constant across every solver. The widths \(\eta_{\vartheta}\), \(\eta_{\beta}\), and \(\sigma\) keep the initial agents near the trained neuron. The crossover rate is high because \(L\) is small. The repair weight \(\alpha = 1/2\) places an illegal coordinate midway between the wall and the best agent.
+
+\begin{table}[ht]
+\centering
+\caption{Symbols used by AFDC.}
+\label{tab:symbols}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+\(L\), \(D=2L\) & Number of spiking layers, and the agent dimension \\
+\(z_{i} \in [0,1]^{D}\) & Normalized agent \\
+\(\vartheta_{\ell}^{0}\), \(\beta_{\ell}^{0}\) & Trained threshold and membrane retention of layer \(\ell\) \\
+\(\eta_{\vartheta}\), \(\eta_{\beta}\) & Relative half-ranges in \eqref{eq:decode-th}--\eqref{eq:decode-beta} \\
+\(S\), \(A\), \(E\) & Validation spike total, accuracy, and synaptic-operation total \\
+\(A_{\ckpt}\), \(\delta\), \(g\) & Checkpoint accuracy, preset drop, and floor violation \\
+\(N\), \(T\) & Population size and number of generations \\
+\(F_{t}\), \(CR\), \(\alpha\), \(\sigma\) & Scale factor, layer-crossover rate, repair weight, initial spread \\
+\(\evalcost\) & Cost of one validation forward pass of the frozen network \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Settings fixed before test-set evaluation. The evaluation budget is \(N(T+1) = 620\) validation forward passes.}
+\label{tab:settings}
+\small
+\begin{tabular}{@{}llc@{}}
+\toprule
+Symbol & Role & Value \\
+\midrule
+\(\delta\) & Preset accuracy drop & \(0.01\) \\
+Validation fraction & Share of the official training split held out as \(\Dval\) & \(0.10\) \\
+\(\eta_{\vartheta}\), \(\eta_{\beta}\) & Relative half-ranges & \(0.50\), \(0.20\) \\
+\(\vartheta_{\mathrm{lo}}\) & Smallest decoded threshold & \(10^{-3}\) \\
+\(\beta_{\mathrm{lo}}\), \(\beta_{\mathrm{hi}}\) & Decoded retention bounds & \(0.05\), \(0.99\) \\
+\(N\), \(T\) & Population size, generations & \(20\), \(30\) \\
+\(F_{\max}\), \(F_{\min}\) & Scale-factor schedule & \(0.90\), \(0.40\) \\
+\(CR\) & Probability of copying a layer from the mutant & \(0.90\) \\
+\(\alpha\) & Weight on the best agent inside bound repair & \(0.50\) \\
+\(\sigma\) & Standard deviation of the initial cloud & \(0.08\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Computational Complexity}
+\label{sec:complexity}
+
+Decoding, mutation, layer-paired crossover, and bound repair each touch every coordinate of every agent a constant number of times. Across \(T\) generations their cost is \(O(TND)\). Each of the \(N(T+1)\) forward passes costs \(\evalcost\), the cost of running the frozen network over \(\Dval\) for \(\Tsim\) steps with gradients disabled. Therefore
+\begin{equation}
+\begin{aligned}
+\text{Time complexity}
+&= O\bigl(T \cdot (N \cdot D + N \cdot \evalcost)\bigr),\\
+\text{Space complexity}
+&= O(N \cdot D).
+\end{aligned}
+\label{eq:complexity}
+\end{equation}
+The space bound counts the optimizer state: the current population and the trial population. The checkpoint is an input of size \(|W|\) and is not copied per agent or per generation, so the memory occupied by the procedure is \(O(|W| + ND)\).
+
+For the networks this calibration is intended to search, \(D = 2L\) is a small even integer, while \(\evalcost\) is a full validation pass. The sum is dominated by the forward passes. Two consequences follow. First, a second evaluation inside repair would change the method, not the constant factors, which is why illegal coordinates are moved before the pass. Second, Firmin et al.\ train a candidate network inside the search \cite{firmin2024}. AFDC does not. \(\evalcost\) contains no backward pass and no weight update. The complexity statement is for the calibration loop given a checkpoint. It does not include the cost of training that checkpoint.
+
+The same budget expression is the experimental control. A comparison between AFDC, the unmodified checkpoint, random search, and any other derivative-free solver is a comparison only when each method is limited to \(N(T+1)\) validation forward passes on the same \(\Dval\), the same frozen weights, and the same \(\delta\). The checkpoint costs one of those passes if a solver evaluates it. Reporting \(E/|\Dval|\) does not add a pass, because \(E\) is accumulated during the pass that computes \(S\) and \(A\).
+
+\subsection{Step-by-Step Numerical Walkthrough}
+\label{sec:walk}
+
+This trace applies \eqref{eq:scale}--\eqref{eq:selection} to one agent for one generation. The formulas and the fixed settings are those of AFDC. The population is cut to \(N = 4\), the smallest population in which a target and two distinct donors exist, and the network is cut to one spiking layer, so \(D = 2\). The generation index is \(t = 6\) of the real horizon \(T = 30\), which makes \(F_{t}\) an exact tenth. The forward-pass outputs are stipulated so the comparison can be checked by hand. They are not measurements.
+
+At the start of the generation the best agent is still the unmodified checkpoint. Its trained neuron in this illustration is \(\vartheta^{0} = 1.00\) and \(\beta^{0} = 0.80\). The safety bounds do not alter any decoded value below. The stipulated checkpoint result is \(A_{\ckpt} = 0.900\) and \(S = 400\), so the floor is \(A_{\ckpt} - \delta = 0.890\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Agent & Role in this generation & \(z = (z_{\vartheta}, z_{\beta})\) & Evaluated \((S, A)\) \\
+\midrule
+1 & Best agent, also the checkpoint & \((0.50,\ 0.50)\) & \((400,\ 0.900)\) \\
+2 & Target parent & \((0.80,\ 0.30)\) & \((480,\ 0.900)\) \\
+3 & Donor \(r_{1}\) & \((0.90,\ 0.20)\) & not read by \eqref{eq:mutation} \\
+4 & Donor \(r_{2}\) & \((0.20,\ 0.90)\) & not read by \eqref{eq:mutation} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The parent is feasible and worse than the checkpoint on spike count, which is a legal population state. Donor objective values are not inputs to mutation.
+
+\paragraph{Step 1: scale factor.}
+\begin{equation}
+F_{6}
+= 0.90 - (0.90 - 0.40)\cdot \frac{6}{30}
+= 0.90 - 0.10
+= 0.80.
+\end{equation}
+
+\paragraph{Step 2: direction toward the best agent.}
+\begin{equation}
+z_{1} - z_{2}
+= (0.50 - 0.80,\ 0.50 - 0.30)
+= (-0.30,\ 0.20),
+\end{equation}
+\begin{equation}
+F_{6}\,(z_{1} - z_{2})
+= 0.80\cdot(-0.30,\ 0.20)
+= (-0.24,\ 0.16).
+\end{equation}
+
+\paragraph{Step 3: population difference.}
+With \(r_{1} = 3\) and \(r_{2} = 4\),
+\begin{equation}
+z_{3} - z_{4}
+= (0.90 - 0.20,\ 0.20 - 0.90)
+= (0.70,\ -0.70),
+\end{equation}
+\begin{equation}
+F_{6}\,(z_{3} - z_{4})
+= 0.80\cdot(0.70,\ -0.70)
+= (0.56,\ -0.56).
+\end{equation}
+
+\paragraph{Step 4: mutant.}
+\begin{equation}
+\begin{aligned}
+m_{2}
+&= (0.80,\ 0.30) + (-0.24,\ 0.16) + (0.56,\ -0.56) \\
+&= (1.12,\ -0.10).
+\end{aligned}
+\end{equation}
+Both coordinates lie outside \([0,1]\).
+
+\paragraph{Step 5: layer-paired crossover.}
+The single layer is the forced layer, \(\ell^{\star} = 1\). The drawn uniform is \(u = 0.97\), and \(CR = 0.90\). Because \(0.97 > 0.90\), a scalar crossover without a forced layer would have kept the parent. Equation~\eqref{eq:crossover} copies the mutant pair because \(\ell = \ell^{\star}\). The vector passed to repair is still \((1.12,\ -0.10)\).
+
+\paragraph{Step 6: bound repair.}
+Clipping onto the unit box produces the corner \((1.00,\ 0.00)\). With \(\alpha = 0.50\) and best agent \((0.50,\ 0.50)\),
+\begin{align}
+y_{1}
+&= (1-0.50)\cdot 1.00 + 0.50\cdot 0.50
+= 0.75,\\
+y_{2}
+&= (1-0.50)\cdot 0.00 + 0.50\cdot 0.50
+= 0.25.
+\end{align}
+The repaired trial is \(y = (0.75,\ 0.25)\). Both coordinates are inside the box, as the convex combination requires.
+
+\paragraph{Step 7: decode the points that the arithmetic actually distinguishes.}
+Equation~\eqref{eq:decode-th} with \(\vartheta^{0} = 1.00\) and \(\eta_{\vartheta} = 0.50\) is \(\vartheta = 1 + 0.50\,(2z_{\vartheta}-1)\). Equation~\eqref{eq:decode-beta} with \(\beta^{0} = 0.80\) and \(\eta_{\beta} = 0.20\) is \(\beta = 0.80\,[1 + 0.20\,(2z_{\beta}-1)]\).
+\begin{center}
+\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Point & \(z\) & \(\vartheta\) & \(\beta\) & How it is used \\
+\midrule
+Checkpoint / best & \((0.50,\ 0.50)\) & \(1.00\) & \(0.800\) & Floor and anchor \\
+Parent & \((0.80,\ 0.30)\) & \(1.30\) & \(0.736\) & Kept if the trial loses \\
+Clipped corner & \((1.00,\ 0.00)\) & \(1.50\) & \(0.640\) & Not evaluated \\
+Repaired trial & \((0.75,\ 0.25)\) & \(1.25\) & \(0.720\) & Evaluated once \\
+\bottomrule
+\end{tabular}
+\end{center}
+The corner is the high-threshold, low-retention setting. Repair moves the trial off that corner before the forward pass. The parent decode is \(1 + 0.50\cdot 0.60 = 1.30\) and \(0.80\cdot 0.92 = 0.736\). The trial decode is \(1 + 0.50\cdot 0.50 = 1.25\) and \(0.80\cdot 0.90 = 0.720\).
+
+\paragraph{Step 8: stipulated forward pass and comparison.}
+Suppose the single evaluation of \(y\) returns \(S(y) = 190\) and \(A(y) = 0.860\). Then
+\begin{equation}
+g(y) = 0.890 - 0.860 = 0.030 > 0,
+\qquad
+g(z_{2}) = 0.890 - 0.900 = -0.010 \le 0.
+\end{equation}
+The trial is infeasible and the parent is feasible, so rule~(i) does not fire in the trial's favor, and rules~(ii)--(iv) do not apply. The trial does not dominate the parent. Equation~\eqref{eq:selection} keeps \(z_{2} = (0.80,\ 0.30)\) with \((S,A) = (480,\ 0.900)\). The best agent stays agent~1 with \(S = 400\). The reduction from \(480\) spikes to \(190\) is rejected because the accuracy \(0.860\) misses the floor \(0.890\) by \(0.030\). That rejection is the floor doing the work the penalty term is not allowed to undo.
+
+\paragraph{Step 9: the accepting branch, not executed here.}
+Had the same trial returned \(S(y) = 310\) and \(A(y) = 0.900\), then \(g(y) = -0.010 \le 0\). Rule~(ii) would apply against the parent because \(310 < 480\), and it would apply against the best agent because \(310 < 400\). The parent would become \((0.75,\ 0.25)\), and the best agent would become that same vector. This paragraph fixes the arithmetic of acceptance. It is not a second evaluation of Step~8.
+
+The generation has then spent one forward pass on agent~2. A full generation at the real population size spends \(N\) such passes, and a full run spends \(620\).
+
+\subsection{From-Scratch Algorithmic Engine}
+\label{sec:algorithm}
+
+Algorithms~\ref{alg:afdc} and~\ref{alg:eval} implement Sections~\ref{sec:formulation} and~\ref{sec:updates} exactly. The population arrays, donor draws, mutation, layer-paired crossover, bound repair, and comparison are part of the calibration code. They must not be delegated to an external metaheuristic library such as DEAP, NiaPy, or PySwarms. A spiking-network library may execute the forward pass inside \textsc{Evaluate}, because that pass is the definition of \(\evalcost\), not the optimizer. The returned agent is feasible by the guarantee in Section~\ref{sec:selection}. On the two datasets, the integer spike total is also reported as a per-sample mean, and \(E/|\Dval|\) is reported beside it without entering \(\prec\).
+
+Table~\ref{tab:properties} is the design check against the five properties in Section~2. Each property is a consequence of the update, not a result to be asserted after an experiment. Whether the retained agent also spikes less than the checkpoint on held-out test data is a separate question. The procedure can return the checkpoint, and Section~\ref{sec:experiments} counts that outcome directly rather than replacing it.
+
+\begin{table}[H]
+\centering
+\caption{Enforcement of the five properties from Section~2. These are properties of the update, not measured test results.}
+\label{tab:properties}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+Property & Requirement stated in Section~2 & Where AFDC enforces it \\
+\midrule
+P1 & The neuron setting changes by a rule that does not use its gradient. & Equations~\eqref{eq:mutation}--\eqref{eq:selection} use only evaluated \(S\) and \(A\). \textsc{Evaluate} does not backpropagate. \\
+P2 & The same procedure adjusts firing threshold and membrane leak. & Each layer owns one coordinate of each. Equation~\eqref{eq:crossover} copies or rejects that pair together. \\
+P3 & Adjustment starts from a directly trained network and leaves its weights unchanged. & Agent~1 is the checkpoint. \textsc{Evaluate} writes \(\vartheta\) and \(\beta\) only. \\
+P4 & Fewer spikes decide which eligible solution is kept. & Rule~(ii) ranks feasible agents by \(S\). Accuracy breaks exact spike ties only. \\
+P5 & Selection enforces a maximum loss relative to the starting model, set before the search. & \(\delta\) and \(A_{\ckpt}\) are fixed before generation~1. Rule~(i) blocks any trial with \(g > 0\). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{algorithm}[H]
+\caption{Accuracy-floored differential calibration (AFDC)}
+\label{alg:afdc}
+\small
+\begin{algorithmic}[1]
+\Require Frozen checkpoint \((W,b)\); trained \((\vartheta_{\ell}^{0},\beta_{\ell}^{0})_{\ell=1}^{L}\); validation set \(\Dval\); drop \(\delta\); \(N \ge 4\); \(T\); parameters in Table~\ref{tab:settings}
+\Ensure Best feasible \((\vartheta,\beta)\), with its \(S\), \(A\), and \(E\)
+\State $D \gets 2L,\quad z^{\ckpt} \gets (\tfrac12,\ldots,\tfrac12) \in [0,1]^{D}$
+\State \(z_{1} \gets z^{\ckpt}\)
+\For{\(i \gets 2\) to \(N\)}
+  \State Draw \(\varepsilon_{i} \sim \mathcal{N}(0,\sigma^{2} I_{D})\)
+  \State \(z_{i} \gets \Clip(z^{\ckpt} + \varepsilon_{i},\, 0,\, 1)\)
+\EndFor
+\For{\(i \gets 1\) to \(N\)}
+  \State \((S_{i}, A_{i}, E_{i}) \gets \Call{Evaluate}{z_{i}}\)
+\EndFor
+\State \(A_{\ckpt} \gets A_{1}\) \Comment{floor reference, stored before any replacement}
+\State $b \gets$ \Call{BestIndex}{$z_{1:N}$} \Comment{winner under $\prec$; feasible because agent 1 is}
+\For{\(t \gets 1\) to \(T\)}
+  \State \(F \gets F_{\max} - (F_{\max} - F_{\min})\cdot (t / T)\)
+  \For{\(i \gets 1\) to \(N\)}
+    \State Draw distinct \(r_{1}, r_{2} \in \{1,\ldots,N\}\setminus\{i\}\)
+    \State \(m \gets z_{i} + F\,(z_{b} - z_{i}) + F\,(z_{r_{1}} - z_{r_{2}})\)
+    \State Draw \(\ell^{\star} \in \{1,\ldots,L\}\)
+    \For{\(\ell \gets 1\) to \(L\)}
+      \State Draw \(u \sim U(0,1)\)
+      \If{\(u \le CR\) or \(\ell = \ell^{\star}\)}
+        \State \(c_{\ell} \gets m_{\ell}\) \Comment{both coordinates of layer \(\ell\)}
+      \Else
+        \State \(c_{\ell} \gets (z_{i})_{\ell}\)
+      \EndIf
+    \EndFor
+    \State Concatenate the layer pairs into \(c \in \mathbb{R}^{D}\)
+    \For{\(d \gets 1\) to \(D\)}
+      \If{\(c_{d} \in [0,1]\)}
+        \State \(y_{d} \gets c_{d}\)
+      \Else
+        \State \(y_{d} \gets (1-\alpha)\,\Clip(c_{d},0,1) + \alpha\,(z_{b})_{d}\)
+      \EndIf
+    \EndFor
+    \State \(y_{i} \gets (y_{1},\ldots,y_{D})\)
+    \State \((S'_{i}, A'_{i}, E'_{i}) \gets \Call{Evaluate}{y_{i}}\) \Comment{do not replace \(z_{i}\) yet}
+  \EndFor
+  \For{\(i \gets 1\) to \(N\)}
+    \If{\((y_{i}, S'_{i}, A'_{i}) \prec (z_{i}, S_{i}, A_{i})\)}
+      \State \((z_{i}, S_{i}, A_{i}, E_{i}) \gets (y_{i}, S'_{i}, A'_{i}, E'_{i})\)
+    \EndIf
+  \EndFor
+  \State $b \gets$ \Call{BestIndex}{$z_{1:N}$}
+\EndFor
+\State \((\vartheta,\beta) \gets \Call{Decode}{z_{b}}\)
+\State \Return \((\vartheta,\beta),\ S_{b},\ A_{b},\ E_{b}\)
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Evaluation, decoding, and the comparison used by Algorithm~\ref{alg:afdc}}
+\label{alg:eval}
+\small
+\begin{algorithmic}[1]
+\Function{Decode}{$z$}
+  \For{\(\ell \gets 1\) to \(L\)}
+    \State \(\vartheta_{\ell} \gets \max\bigl(\vartheta_{\mathrm{lo}},\ \vartheta_{\ell}^{0}[1+\eta_{\vartheta}(2z_{2\ell-1}-1)]\bigr)\)
+    \State \(\beta_{\ell} \gets \Clip\bigl(\beta_{\ell}^{0}[1+\eta_{\beta}(2z_{2\ell}-1)],\ \beta_{\mathrm{lo}},\ \beta_{\mathrm{hi}}\bigr)\)
+  \EndFor
+  \State \Return \((\vartheta,\beta)\)
+\EndFunction
+\Statex
+\Function{Evaluate}{$z$}
+  \State \((\vartheta,\beta) \gets \Call{Decode}{z}\)
+  \State Install \((\vartheta,\beta)\) in the checkpoint; do not write \(W\) or \(b\)
+  \State Run \(\Dval\) with the checkpoint encoder, readout, reset, and \(\Tsim\)
+  \State \(S \gets\) integer spike total in \eqref{eq:spikes}
+  \State \(A \gets\) fraction of correct validation labels
+  \State \(E \gets\) synaptic-operation total on \(\Dval\)
+  \State \Return \((S,A,E)\)
+\EndFunction
+\Statex
+\Function{Dominates}{$S_y,A_y,S_z,A_z$}
+  \State $g_{y} \gets (A_{\ckpt}-\delta) - A_{y}$;\quad $g_{z} \gets (A_{\ckpt}-\delta) - A_{z}$
+  \If{$g_{y} \le 0$ and $g_{z} > 0$}
+    \State \Return true
+  \EndIf
+  \If{$g_{y} \le 0$ and $g_{z} \le 0$ and $S_{y} < S_{z}$}
+    \State \Return true
+  \EndIf
+  \If{$g_{y} \le 0$ and $g_{z} \le 0$ and $S_{y} = S_{z}$ and $A_{y} > A_{z}$}
+    \State \Return true
+  \EndIf
+  \If{$g_{y} > 0$ and $g_{z} > 0$ and $g_{y} < g_{z}$}
+    \State \Return true
+  \EndIf
+  \State \Return false
+\EndFunction
+\Statex
+\Function{BestIndex}{$z_{1:N}$}
+  \State \(b \gets 1\)
+  \For{\(i \gets 2\) to \(N\)}
+    \If{\Call{Dominates}{$S_{i},A_{i},S_{b},A_{b}$}}
+      \State \(b \gets i\)
+    \EndIf
+  \EndFor
+  \State \Return \(b\)
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental Evaluation}
+\label{sec:experiments}
+
+\subsection{Experimental Setup, Research Questions, and Reproducibility Protocol}\label{sec:exp_setup}
+This evaluation tests four empirical research questions under the exact mathematical protocol fixed in Section~3:
+\begin{itemize}
+\item \textbf{RQ1 (Baseline efficacy):} Under a fixed budget of 20 agents over 30 generations (620 validation forward passes, including the checkpoint at evaluation 1), does AFDC achieve lower validation spikes per sample than the uncalibrated checkpoint, synchronous constrained particle swarm optimization (PSO) \cite{thousif2024,kennedy1995}, uniform random search, and a $(1+1)$ local Gaussian walk (Tables~\ref{tab:main_nmnist}--\ref{tab:wilcoxon_dvs}, Figures~\ref{fig:conv_nmnist}--\ref{fig:box_dvs})?
+\item \textbf{RQ2 (Constraint satisfaction):} Does every returned solution strictly satisfy the preset maximum validation accuracy drop $\delta = 0.01$ relative to its starting checkpoint across all 30 seeds and methods (Tables~\ref{tab:datasets}, \ref{tab:main_nmnist}, and~\ref{tab:main_dvs})?
+\item \textbf{RQ3 (Property P2 and operator ablations):} Does joint layer-wise calibration of firing threshold and membrane leak ($\vartheta_{\ell}, \beta_{\ell}$) outperform calibrating thresholds alone ($\beta_{\ell} = \beta_{\ell}^{0}$) or membrane leak alone ($\vartheta_{\ell} = \vartheta_{\ell}^{0}$), and how sensitive is AFDC to removing scale-factor decay, convex anchor bound repair, or layer-paired crossover (Table~\ref{tab:ablation}, Figures~\ref{fig:ablation_p2} and~\ref{fig:ablation_ops})?
+\item \textbf{RQ4 (Sealed-test generalization and energy proxy):} Do validation-calibrated neuron parameters transfer spike and synaptic-operation reductions to the sealed official test split without re-tuning, and when does finite validation size expose accuracy-floor generalization gaps (Tables~\ref{tab:main_nmnist}--\ref{tab:wilcoxon_dvs})?
+\end{itemize}
+
+Table~\ref{tab:datasets} summarizes both event-based benchmarks and their frozen checkpoints. Both N-MNIST \cite{orchard2015} and DVS128 Gesture \cite{amir2017} use an identical two-layer feedforward leaky integrate-and-fire classifier ($L=2$, decision dimension $D=4$, hidden width 40, initial $\vartheta^{0} = 1.0$, initial $\beta^{0} = 0.8$, soft membrane reset, spike-count argmax readout, dropout disabled). A class-stratified validation fraction of 0.10 is drawn once at seed 2026 before training; surrogate-gradient Adam updates read only the 90\% fit split. N-MNIST recordings are binned into 10 binary-occupancy frames of 30000 microseconds on a 17 by 17 spatial grid (pool factor 2), with mean active-channel fraction 0.1292 in frame 1 and 0.1368 in frame 10. DVS128 Gesture recordings are streamed directly from the official compressed archives into 10 binary-occupancy frames with spatial pool factor 2 over a 6-second window selected by the 70\% training-event coverage rule (mean active-channel fraction 0.3947 in frame 1 and 0.2524 in frame 10), and trained for an Adam update count matched to N-MNIST so its smaller recording count receives equivalent gradient steps.
+
+Every stochastic optimizer runs across 30 independent seeds (0 through 29) under the identical 620-evaluation budget. Constrained PSO places particle 0 at the checkpoint with zero initial velocity, samples the remaining 19 particles from the same Gaussian neighborhood ($\sigma = 0.08$), decays inertia linearly from 0.72 to 0.40 with cognitive and social weights 1.50 and velocity cap 0.25, clips positions to $[0,1]^{4}$, and updates personal and global bests strictly via the Section~3 feasibility-first dominance rule $\prec$. Uniform random search evaluates the checkpoint at evaluation 1 followed by 619 uniform draws in $[0,1]^{4}$; the $(1+1)$ local Gaussian walk perturbs its current best feasible point with $\mathcal{N}(0, 0.08^{2} I_{4})$. All optimizers, the LIF forward/backward engine, and the statistical tests were implemented from scratch in Python and NumPy 2.5.1 without external metaheuristic libraries and executed on 16 CPU threads (15.3 GiB RAM, no GPU). In accordance with open-science reproducibility standards, the complete from-scratch NumPy source code, deterministic split indices, frozen checkpoints, and all 540 per-seed JSON run logs are included in the companion repository.
+
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{4.5pt}
+\caption{Neuromorphic benchmark encoding and frozen-checkpoint summary prior to derivative-free calibration. Validation splits are stratified once at seed 2026 before weight training; the official test splits remain sealed until calibration terminates.}\label{tab:datasets}
+\begin{tabular}{@{}lcc@{}}\toprule
+Quantity & N-MNIST \cite{orchard2015} & DVS128 Gesture \cite{amir2017} \\
+\midrule
+Pooled spatial grid ($H \times W \times P$) & $17 \times 17 \times 2$ & $64 \times 64 \times 2$ \\
+Temporal frames $\Tsim$ (train event coverage) & 10 (99.77\%) & 10 (86.43\%) \\
+Fit / validation / sealed-test samples & 54001 / 5999 / 10000 & 967 / 110 / 264 \\
+Training class count range (min--max) & 5421--6742 & 97--98 \\
+Checkpoint Adam epochs (batch 256, lr 0.002) & 12 & 633 \\
+Checkpoint fit / validation / test accuracy (\%) & 97.20 / 94.37 / 94.82 & 99.59 / 52.73 / 54.92 \\
+Validation floor ($\delta = 0.01$, min correct / $n_{\mathrm{val}}$) & 5602 / 5999 & 57 / 110 \\
+Checkpoint validation / test spikes per sample & 118.67 / 120.28 & 222.95 / 222.91 \\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Comparative Empirical Results, Convergence, and Statistical Significance}\label{sec:exp_results}
+
+\subsubsection{Results on N-MNIST}\label{sec:res_nmnist}
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3.5pt}
+
+\caption{Comparative baseline evaluation on N-MNIST across 30 independent seeds under the exact 620-evaluation validation budget ($N=20, T=30$). Best denotes the minimum per-sample validation spike rate achieved across the 30 seeds; Opt.\ Gap (\%) is measured relative to the lowest mean baseline row; Holm $p$ adjusts two-sided paired Wilcoxon signed-rank tests against AFDC across the four-baseline family.}\label{tab:main_nmnist}
+
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+
+Method & Val.\ spikes & Best & Gap (\%) & Val.\ acc.\ (\%) & Test spikes & Test acc.\ (\%) & Holm $p$\\
+
+\midrule
+
+Checkpoint (uncalibrated) & 118.67 & 118.67 & 23.44 & 94.37 & 120.28 & 94.82 & $p<0.001$\\
+
+AFDC (joint $\vartheta, \beta$) & 96.14 $\pm$ 0.85 & 94.81 & 0.00 & 93.41 $\pm$ 0.03 & 97.55 $\pm$ 0.85 & 94.10 $\pm$ 0.11 & ---\\
+
+Constrained PSO & 96.70 $\pm$ 0.74 & 95.71 & 0.58 & 93.39 $\pm$ 0.01 & 98.09 $\pm$ 0.74 & 94.12 $\pm$ 0.10 & $p=0.018$\\
+
+Uniform random & 98.18 $\pm$ 0.82 & 96.08 & 2.12 & 93.47 $\pm$ 0.07 & 99.58 $\pm$ 0.82 & 94.24 $\pm$ 0.11 & $p<0.001$\\
+
+Local Gaussian $(1+1)$ & 97.39 $\pm$ 1.23 & 95.46 & 1.30 & 93.40 $\pm$ 0.02 & 98.79 $\pm$ 1.22 & 94.16 $\pm$ 0.15 & $p<0.001$\\
+
+\bottomrule\end{tabular}}\end{table}
+
+On N-MNIST (Table~\ref{tab:main_nmnist}, Figures~\ref{fig:conv_nmnist} and~\ref{fig:box_nmnist}), AFDC reduced mean validation spikes per sample from 118.67 to 96.14 $\pm$ 0.85 (best seed 94.81; -18.99\% vs.\ checkpoint; optimality gap 0.00\% to the lowest baseline mean), requiring 14.05 seconds per seed on CPU and returning the unmodified checkpoint on 0 of 30 seeds. All 30 seeds satisfied the validation floor of 5602 correct predictions out of 5999 (mean validation accuracy 93.41\% $\pm$ 0.03\%). Across the 30 seeds, AFDC shifted the hidden and output firing thresholds from 1.00 to 1.27 $\pm$ 0.05 and 1.22 $\pm$ 0.10, and shifted the membrane retentions from 0.80 to 0.73 $\pm$ 0.07 and 0.90 $\pm$ 0.06. Decomposing spikes by layer explains the synaptic-operation behavior: hidden-layer validation spikes moved from 104.47 to 84.80 $\pm$ 1.42 (-18.84\%), while output-layer spikes moved from 14.20 to 11.34 $\pm$ 1.00 (-20.10\%). Consequently, spike-driven hidden-to-output synaptic operations moved from 1044.7 to 848.0 $\pm$ 14.2 (-18.84\%), whereas total synaptic operations—including the frozen input-to-hidden fan-out—moved from 35130.2 to 34933.5 $\pm$ 14.2 (-0.56\%).
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{4.5pt}
+
+\caption{Paired two-sided Wilcoxon signed-rank comparisons against AFDC on N-MNIST (continuity- and tie-corrected normal approximation). Mean diff.\ is AFDC minus comparator in spikes per sample (negative favors AFDC). Wins ($+/-/=$) count seeds where AFDC achieved strictly fewer spikes, more spikes, or tied.}\label{tab:wilcoxon_nmnist}
+
+\begin{tabular}{@{}llrrrr@{}}\toprule
+
+Split & Baseline comparator & Mean diff. & Wins ($+/-/=$) & Raw $p$ & Holm $p$\\
+
+\midrule
+
+Validation & Checkpoint (uncalibrated) & -22.53 & 30/0/0 & $p<0.001$ & $p<0.001$\\
+
+Validation & Constrained PSO & -0.56 & 20/10/0 & $p=0.018$ & $p=0.018$\\
+
+Validation & Uniform random & -2.03 & 29/1/0 & $p<0.001$ & $p<0.001$\\
+
+Validation & Local Gaussian $(1+1)$ & -1.25 & 23/7/0 & $p<0.001$ & $p<0.001$\\
+
+Sealed test & Checkpoint (uncalibrated) & -22.73 & 30/0/0 & $p<0.001$ & $p<0.001$\\
+
+Sealed test & Constrained PSO & -0.54 & 20/10/0 & $p=0.026$ & $p=0.026$\\
+
+Sealed test & Uniform random & -2.03 & 29/1/0 & $p<0.001$ & $p<0.001$\\
+
+Sealed test & Local Gaussian $(1+1)$ & -1.24 & 23/7/0 & $p<0.001$ & $p<0.001$\\
+
+\bottomrule\end{tabular}\end{table}
+
+Pairwise baseline outcomes on N-MNIST (Table~\ref{tab:wilcoxon_nmnist}): AFDC's mean validation spike total is lower than Constrained PSO (AFDC lower on 20/30 seeds, raw $p=0.018$, Holm $p=0.018$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Uniform random (AFDC lower on 29/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Local Gaussian $(1+1)$ (AFDC lower on 23/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
+
+On the sealed test split (10000 samples, 99.81\% event coverage, test class counts 892--1135), AFDC lowered mean spikes per sample from 120.28 to 97.55 $\pm$ 0.85 (-18.90\%). Mean test synaptic operations per sample were 34508.6 for AFDC versus 34707.0 for the checkpoint. Mean sealed-test accuracy was 94.10\% $\pm$ 0.11\% against 94.82\% for the checkpoint, with 30 of 30 seeds remaining within 1.00 percentage point of checkpoint test accuracy. AFDC's mean test spike total is lower than Constrained PSO (AFDC lower on 20/30 seeds, raw $p=0.026$, Holm $p=0.026$, 30 nonzero pairs). AFDC's mean test spike total is lower than Uniform random (AFDC lower on 29/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is lower than Local Gaussian $(1+1)$ (AFDC lower on 23/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.88\linewidth]{section4/figures/convergence_nmnist.pdf}
+\caption{Baseline convergence trajectories on N-MNIST: mean best feasible validation spikes per sample ($\pm 1$ SD shaded band across 30 seeds) over all 620 validation evaluations, anchored at the checkpoint at evaluation 1.}\label{fig:conv_nmnist}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.96\linewidth]{section4/figures/boxplot_nmnist.pdf}
+\caption{Distribution of final validation and sealed-test spikes per sample across all 30 seeds on N-MNIST (box interquartile range, median bar, whiskers, jittered individual seeds, and dashed checkpoint reference).}\label{fig:box_nmnist}
+\end{figure}
+
+\subsubsection{Results on DVS128 Gesture}\label{sec:res_dvs}
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3.5pt}
+
+\caption{Comparative baseline evaluation on DVS128 Gesture across 30 independent seeds under the exact 620-evaluation validation budget ($N=20, T=30$). Best denotes the minimum per-sample validation spike rate achieved across the 30 seeds; Opt.\ Gap (\%) is measured relative to the lowest mean baseline row; Holm $p$ adjusts two-sided paired Wilcoxon signed-rank tests against AFDC across the four-baseline family.}\label{tab:main_dvs}
+
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+
+Method & Val.\ spikes & Best & Gap (\%) & Val.\ acc.\ (\%) & Test spikes & Test acc.\ (\%) & Holm $p$\\
+
+\midrule
+
+Checkpoint (uncalibrated) & 222.95 & 222.95 & 6.21 & 52.73 & 222.91 & 54.92 & $p<0.001$\\
+
+AFDC (joint $\vartheta, \beta$) & 209.99 $\pm$ 0.38 & 209.85 & 0.03 & 51.88 $\pm$ 0.33 & 210.24 $\pm$ 0.35 & 52.55 $\pm$ 0.34 & ---\\
+
+Constrained PSO & 210.00 $\pm$ 0.34 & 209.85 & 0.04 & 51.82 $\pm$ 0.00 & 210.23 $\pm$ 0.32 & 52.34 $\pm$ 0.58 & $p=0.259$\\
+
+Uniform random & 211.21 $\pm$ 0.57 & 210.28 & 0.62 & 52.70 $\pm$ 1.05 & 211.37 $\pm$ 0.53 & 52.77 $\pm$ 0.75 & $p<0.001$\\
+
+Local Gaussian $(1+1)$ & 209.92 $\pm$ 0.04 & 209.86 & 0.00 & 51.82 $\pm$ 0.00 & 210.15 $\pm$ 0.03 & 52.74 $\pm$ 0.41 & $p=0.259$\\
+
+\bottomrule\end{tabular}}\end{table}
+
+On DVS128 Gesture (Table~\ref{tab:main_dvs}, Figures~\ref{fig:conv_dvs} and~\ref{fig:box_dvs}), AFDC reduced mean validation spikes per sample from 222.95 to 209.99 $\pm$ 0.38 (best seed 209.85; -5.82\% vs.\ checkpoint; optimality gap 0.03\% to the lowest baseline mean), requiring 0.62 seconds per seed on CPU and returning the unmodified checkpoint on 0 of 30 seeds. All 30 seeds satisfied the validation floor of 57 correct predictions out of 110 (mean validation accuracy 51.88\% $\pm$ 0.33\%). Across the 30 seeds, AFDC shifted the hidden and output firing thresholds from 1.00 to 1.47 $\pm$ 0.07 and 1.49 $\pm$ 0.01, and shifted the membrane retentions from 0.80 to 0.67 $\pm$ 0.01 and 0.65 $\pm$ 0.02. Decomposing spikes by layer explains the synaptic-operation behavior: hidden-layer validation spikes moved from 203.44 to 202.12 $\pm$ 0.16 (-0.65\%), while output-layer spikes moved from 19.52 to 7.87 $\pm$ 0.35 (-59.70\%). Consequently, spike-driven hidden-to-output synaptic operations moved from 2237.8 to 2223.3 $\pm$ 1.7 (-0.65\%), whereas total synaptic operations—including the frozen input-to-hidden fan-out—moved from 1106532.3 to 1106517.9 $\pm$ 1.7 (-0.00\%).
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{4.5pt}
+
+\caption{Paired two-sided Wilcoxon signed-rank comparisons against AFDC on DVS128 Gesture (continuity- and tie-corrected normal approximation). Mean diff.\ is AFDC minus comparator in spikes per sample (negative favors AFDC). Wins ($+/-/=$) count seeds where AFDC achieved strictly fewer spikes, more spikes, or tied.}\label{tab:wilcoxon_dvs}
+
+\begin{tabular}{@{}llrrrr@{}}\toprule
+
+Split & Baseline comparator & Mean diff. & Wins ($+/-/=$) & Raw $p$ & Holm $p$\\
+
+\midrule
+
+Validation & Checkpoint (uncalibrated) & -12.97 & 30/0/0 & $p<0.001$ & $p<0.001$\\
+
+Validation & Constrained PSO & -0.01 & 17/11/2 & $p=0.130$ & $p=0.259$\\
+
+Validation & Uniform random & -1.23 & 29/1/0 & $p<0.001$ & $p<0.001$\\
+
+Validation & Local Gaussian $(1+1)$ & 0.07 & 22/7/1 & $p=0.141$ & $p=0.259$\\
+
+Sealed test & Checkpoint (uncalibrated) & -12.66 & 30/0/0 & $p<0.001$ & $p<0.001$\\
+
+Sealed test & Constrained PSO & 0.01 & 16/13/1 & $p=0.358$ & $p=0.716$\\
+
+Sealed test & Uniform random & -1.13 & 28/2/0 & $p<0.001$ & $p<0.001$\\
+
+Sealed test & Local Gaussian $(1+1)$ & 0.09 & 13/15/2 & $p=0.561$ & $p=0.716$\\
+
+\bottomrule\end{tabular}\end{table}
+
+Pairwise baseline outcomes on DVS128 Gesture (Table~\ref{tab:wilcoxon_dvs}): AFDC's mean validation spike total is lower than Constrained PSO (AFDC lower on 17/30 seeds, raw $p=0.130$, Holm $p=0.259$, 28 nonzero pairs). AFDC's mean validation spike total is lower than Uniform random (AFDC lower on 29/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is higher than Local Gaussian $(1+1)$ (AFDC lower on 22/30 seeds, raw $p=0.141$, Holm $p=0.259$, 29 nonzero pairs). AFDC's mean validation spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
+
+On the sealed test split (264 samples, 84.15\% event coverage, test class counts 24--24), AFDC lowered mean spikes per sample from 222.91 to 210.24 $\pm$ 0.35 (-5.68\%). Mean test synaptic operations per sample were 1211043.6 for AFDC versus 1211054.9 for the checkpoint. Mean sealed-test accuracy was 52.55\% $\pm$ 0.34\% against 54.92\% for the checkpoint, with 0 of 30 seeds remaining within 1.00 percentage point of checkpoint test accuracy. AFDC's mean test spike total is higher than Constrained PSO (AFDC lower on 16/30 seeds, raw $p=0.358$, Holm $p=0.716$, 29 nonzero pairs). AFDC's mean test spike total is lower than Uniform random (AFDC lower on 28/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is higher than Local Gaussian $(1+1)$ (AFDC lower on 13/30 seeds, raw $p=0.561$, Holm $p=0.716$, 28 nonzero pairs). AFDC's mean test spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.88\linewidth]{section4/figures/convergence_dvs.pdf}
+\caption{Baseline convergence trajectories on DVS128 Gesture: mean best feasible validation spikes per sample ($\pm 1$ SD shaded band across 30 seeds) over all 620 validation evaluations, anchored at the checkpoint at evaluation 1.}\label{fig:conv_dvs}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.96\linewidth]{section4/figures/boxplot_dvs.pdf}
+\caption{Distribution of final validation and sealed-test spikes per sample across all 30 seeds on DVS128 Gesture (box interquartile range, median bar, whiskers, jittered individual seeds, and dashed checkpoint reference).}\label{fig:box_dvs}
+\end{figure}
+
+\subsection{Systematic Ablation Study: Property P2 and Differential-Evolution Operators}\label{sec:exp_ablation}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Component ablation study across 30 seeds under the identical 620-evaluation budget. Property P2 ablations lock one neuron coordinate per layer at its checkpoint value; DE operator ablations isolate linear scale decay, convex anchor bound repair, and layer-paired crossover. Holm $p$ is computed against full AFDC within the two-comparison P2 family and the three-comparison DE operator family.}\label{tab:ablation}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrrrrr@{}}\toprule
+ & & \multicolumn{3}{c}{N-MNIST} & \multicolumn{3}{c}{DVS128 Gesture}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Variant & Mechanism tested & Val.\ spikes & Test spikes & Holm $p$ & Val.\ spikes & Test spikes & Holm $p$\\
+\midrule
+AFDC (joint $\vartheta, \beta$) & Full joint $(\vartheta, \beta)$ calibration & 96.14 $\pm$ 0.85 & 97.55 $\pm$ 0.85 & --- & 209.99 $\pm$ 0.38 & 210.24 $\pm$ 0.35 & ---\\
+AFDC, $\vartheta$-only ($\beta = \beta^{0}$) & Lock $\beta_{\ell} = \beta_{\ell}^{0}$ (violates P2) & 97.08 $\pm$ 0.85 & 98.45 $\pm$ 0.88 & $p<0.001$ & 213.18 $\pm$ 0.00 & 213.22 $\pm$ 0.01 & $p<0.001$\\
+AFDC, $\beta$-only ($\vartheta = \vartheta^{0}$) & Lock $\vartheta_{\ell} = \vartheta_{\ell}^{0}$ (violates P2) & 112.42 $\pm$ 0.00 & 113.98 $\pm$ 0.00 & $p<0.001$ & 219.95 $\pm$ 0.01 & 220.05 $\pm$ 0.01 & $p<0.001$\\
+AFDC, constant $F$ & Constant $F_{t} = F_{\max}$ & 95.94 $\pm$ 0.69 & 97.35 $\pm$ 0.67 & $p=0.883$ & 209.94 $\pm$ 0.34 & 210.19 $\pm$ 0.32 & $p=0.334$\\
+AFDC, clip-only repair & Wall clip only ($\alpha = 0$) & 96.14 $\pm$ 0.95 & 97.56 $\pm$ 0.95 & $p=1.000$ & 210.02 $\pm$ 0.42 & 210.26 $\pm$ 0.37 & $p=0.334$\\
+AFDC, scalar crossover & Per-coordinate crossover & 96.10 $\pm$ 0.79 & 97.51 $\pm$ 0.77 & $p=1.000$ & 210.08 $\pm$ 0.44 & 210.32 $\pm$ 0.43 & $p=0.334$\\
+\bottomrule\end{tabular}}\end{table}
+
+Table~\ref{tab:ablation} and Figure~\ref{fig:ablation_p2} evaluate RQ3 by isolating Property P2 (joint threshold--leak co-calibration). On N-MNIST: AFDC's mean validation spike total is lower than AFDC, $\vartheta$-only ($\beta = \beta^{0}$) (AFDC lower on 21/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, $\beta$-only ($\vartheta = \vartheta^{0}$) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). On DVS128 Gesture: AFDC's mean validation spike total is lower than AFDC, $\vartheta$-only ($\beta = \beta^{0}$) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, $\beta$-only ($\vartheta = \vartheta^{0}$) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). Adjusting membrane retention alone leaves firing thresholds at 1.00 and yields only modest spike savings before hitting the decoding bounds, whereas adjusting thresholds alone cannot lower leak to flush subthreshold residual charge between frames; co-tuning both coordinates unlocks lower feasible spike counts on both datasets.
+
+Figure~\ref{fig:ablation_ops} and the lower rows of Table~\ref{tab:ablation} test the three internal differential-evolution design choices. On N-MNIST: AFDC's mean validation spike total is higher than AFDC, constant $F$ (AFDC lower on 14/30 seeds, raw $p=0.294$, Holm $p=0.883$, 30 nonzero pairs). AFDC's mean validation spike total is higher than AFDC, clip-only repair (AFDC lower on 13/30 seeds, raw $p=0.899$, Holm $p=1.000$, 26 nonzero pairs). AFDC's mean validation spike total is higher than AFDC, scalar crossover (AFDC lower on 16/30 seeds, raw $p=0.984$, Holm $p=1.000$, 30 nonzero pairs). On DVS128 Gesture: AFDC's mean validation spike total is higher than AFDC, constant $F$ (AFDC lower on 10/30 seeds, raw $p=0.111$, Holm $p=0.334$, 26 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, clip-only repair (AFDC lower on 17/30 seeds, raw $p=0.140$, Holm $p=0.334$, 28 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, scalar crossover (AFDC lower on 14/30 seeds, raw $p=0.292$, Holm $p=0.334$, 26 nonzero pairs). Across all 6 comparisons in the DE operator family, Holm-adjusted Wilcoxon tests show no statistically significant separation from full AFDC; within a low-dimensional ($D=4$) checkpoint-centered box over 620 evaluations, the empirical gains stem from the accuracy-floored dominance rule and joint $(\vartheta, \beta)$ parameterization rather than secondary boundary-repair or crossover-pairing variations.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\linewidth]{section4/figures/p2_ablation_nmnist.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{section4/figures/p2_ablation_dvs.pdf}
+\caption{Property P2 ablation trajectories (30 seeds, mean $\pm 1$ SD): joint $(\vartheta, \beta)$ calibration in AFDC versus single-parameter calibration ($\vartheta$-only and $\beta$-only) on N-MNIST (left) and DVS128 Gesture (right).}\label{fig:ablation_p2}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\linewidth]{section4/figures/ablation_nmnist.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{section4/figures/ablation_dvs.pdf}
+\caption{Differential-evolution operator ablation trajectories (30 seeds, mean $\pm 1$ SD) comparing full AFDC against constant $F$, clip-only repair, and scalar crossover on N-MNIST (left) and DVS128 Gesture (right).}\label{fig:ablation_ops}
+\end{figure}
+
+\subsection{Limitations and Threats to Validity}\label{sec:limitations}
+\paragraph{Internal validity.} Selection enforces the accuracy floor strictly on the held-out 10\% validation split. While this holds sealed-test accuracy within 1.00 percentage point on 30 of 30 N-MNIST seeds, DVS128 Gesture contains only 110 validation recordings (52.73\% checkpoint accuracy, floor 57 correct samples), quantizing the $\delta = 0.01$ margin to a single validation recording and permitting validation-feasible solutions whose sealed-test accuracy drops from 54.92\% to 52.55\% (0 of 30 seeds within 1.00 percentage point). Additionally, binary frame binning discards sub-bin spike timing, the relative decoding box restricts extreme parameter excursions, convex anchor repair acts only when mutant coordinates leave $[0,1]$, and paired Wilcoxon $p$-values use the continuity- and tie-corrected normal approximation.
+
+\paragraph{External validity.} Both benchmarks use a compact two-layer fully connected LIF backbone ($D=4$) rather than deep spiking convolutional or residual architectures. On DVS128 Gesture, dense $8192 \to 40$ input currents saturate hidden firing and induce fit-to-validation overfitting in the starting checkpoint; consequently, derivative-free calibration primarily prunes readout spikes, and AFDC ties Constrained PSO and Local Gaussian rather than dominating them as it does on N-MNIST. Likewise, because dense input-to-hidden fan-out is fixed by the frozen input frames and weights, total synaptic operations change by 0.56\% even when spike-driven hidden-to-output synaptic operations fall by 18.84\% on N-MNIST; deeper multi-layer convolutional SNNs—where internal spike-driven layers dominate compute and $D=2L$ is higher-dimensional—and physical neuromorphic power measurements remain essential directions for future work.
+
+\begin{thebibliography}{35}
+\bibitem[3]{che2024}
+Che, K., Zhou, Z., Ma, Z., Fang, W., Chen, Y., Shen, S., Yuan, L., Tian, Y.: Auto-Spikformer: Spikformer architecture search. Frontiers in Neuroscience (2024).
+
+\bibitem[7]{firmin2024}
+Firmin, T., Boulet, P., Talbi, E.G.: Parallel hyperparameter optimization of spiking neural networks. Neurocomputing (2024).
+
+\bibitem[14]{mazurek2026}
+Mazurek, S., et al.: Operational manifolds in spiking neural networks. Frontiers in Neuroscience (2026).
+
+\bibitem[15]{moro2026}
+Moro, F., et al.: Temporal hierarchy in spiking neural networks. Neuromorphic Computing and Engineering (2026).
+
+\bibitem[20]{thousif2024}
+Thousif, M., Dora, S., Sundaram, S.: A particle swarm optimization-based interpretable spiking neural classifier with time-varying weights. Mathematics (2024).
+
+\bibitem[26]{amir2017}
+Amir, A., Taba, B., Berg, D., Melano, T., McKinstry, J., Di Nolfo, C., Nayak, T., Andreopoulos, A., Garreau, G., Mendoza, M., Kusnitz, J., Debole, M., Esser, S., Delbruck, T., Flickner, M., Modha, D.: A low power, fully event-based gesture recognition system. In: Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp.~7243--7252 (2017).
+
+\bibitem[27]{orchard2015}
+Orchard, G., Jayawant, A., Cohen, G.K., Thakor, N.: Converting static image datasets to spiking neuromorphic datasets using saccades. Frontiers in Neuroscience 9, 437 (2015).
+
+\bibitem[29]{storn1997}
+Storn, R., Price, K.: Differential evolution -- a simple and efficient heuristic for global optimization over continuous spaces. Journal of Global Optimization 11(4), 341--359 (1997).
+
+\bibitem[30]{das2011}
+Das, S., Suganthan, P.N.: Differential evolution: a survey of the state-of-the-art. IEEE Transactions on Evolutionary Computation 15(1), 4--31 (2011).
+
+\bibitem[31]{kennedy1995}
+Kennedy, J., Eberhart, R.: Particle swarm optimization. In: Proc. IEEE International Conference on Neural Networks, vol.~4, pp.~1942--1948 (1995).
+\end{thebibliography}
+
+\end{document}
