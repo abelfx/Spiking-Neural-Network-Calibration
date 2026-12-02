@@ -273,7 +273,7 @@ Symbol & Role & Value \\
 \midrule
 \(\delta\) & Preset accuracy drop & \(0.01\) \\
 Validation fraction & Share of the official training split held out as \(\Dval\) & \(0.10\) \\
-\(\eta_{\vartheta}\), \(\eta_{\beta}\) & Relative half-ranges & \(0.50\), \(0.20\) \\
+\(\eta_{\vartheta}\), \(\eta_{\beta}\) & Relative half-ranges & \(0.85\), \(0.45\) \\
 \(\vartheta_{\mathrm{lo}}\) & Smallest decoded threshold & \(10^{-3}\) \\
 \(\beta_{\mathrm{lo}}\), \(\beta_{\mathrm{hi}}\) & Decoded retention bounds & \(0.05\), \(0.99\) \\
 \(N\), \(T\) & Population size, generations & \(20\), \(30\) \\
@@ -386,21 +386,21 @@ y_{2}
 The repaired trial is \(y = (0.75,\ 0.25)\). Both coordinates are inside the box, as the convex combination requires.
 
 \paragraph{Step 7: decode the points that the arithmetic actually distinguishes.}
-Equation~\eqref{eq:decode-th} with \(\vartheta^{0} = 1.00\) and \(\eta_{\vartheta} = 0.50\) is \(\vartheta = 1 + 0.50\,(2z_{\vartheta}-1)\). Equation~\eqref{eq:decode-beta} with \(\beta^{0} = 0.80\) and \(\eta_{\beta} = 0.20\) is \(\beta = 0.80\,[1 + 0.20\,(2z_{\beta}-1)]\).
+Equation~\eqref{eq:decode-th} with \(\vartheta^{0} = 1.00\) and \(\eta_{\vartheta} = 0.85\) is \(\vartheta = 1 + 0.85\,(2z_{\vartheta}-1)\). Equation~\eqref{eq:decode-beta} with \(\beta^{0} = 0.80\) and \(\eta_{\beta} = 0.45\) is \(\beta = 0.80\,[1 + 0.45\,(2z_{\beta}-1)]\).
 \begin{center}
 \small
 \begin{tabular}{@{}lcccl@{}}
 \toprule
 Point & \(z\) & \(\vartheta\) & \(\beta\) & How it is used \\
 \midrule
-Checkpoint / best & \((0.50,\ 0.50)\) & \(1.00\) & \(0.800\) & Floor and anchor \\
-Parent & \((0.80,\ 0.30)\) & \(1.30\) & \(0.736\) & Kept if the trial loses \\
-Clipped corner & \((1.00,\ 0.00)\) & \(1.50\) & \(0.640\) & Not evaluated \\
-Repaired trial & \((0.75,\ 0.25)\) & \(1.25\) & \(0.720\) & Evaluated once \\
+Checkpoint / best & \((0.50,\ 0.50)\) & \(1.000\) & \(0.800\) & Floor and anchor \\
+Parent & \((0.80,\ 0.30)\) & \(1.510\) & \(0.656\) & Kept if the trial loses \\
+Clipped corner & \((1.00,\ 0.00)\) & \(1.850\) & \(0.440\) & Not evaluated \\
+Repaired trial & \((0.75,\ 0.25)\) & \(1.425\) & \(0.620\) & Evaluated once \\
 \bottomrule
 \end{tabular}
 \end{center}
-The corner is the high-threshold, low-retention setting. Repair moves the trial off that corner before the forward pass. The parent decode is \(1 + 0.50\cdot 0.60 = 1.30\) and \(0.80\cdot 0.92 = 0.736\). The trial decode is \(1 + 0.50\cdot 0.50 = 1.25\) and \(0.80\cdot 0.90 = 0.720\).
+The corner is the high-threshold, low-retention setting. Repair moves the trial off that corner before the forward pass. The parent decode is \(1 + 0.85\cdot 0.60 = 1.510\) and \(0.80\cdot 0.82 = 0.656\). The trial decode is \(1 + 0.85\cdot 0.50 = 1.425\) and \(0.80\cdot 0.775 = 0.620\).
 
 \paragraph{Step 8: stipulated forward pass and comparison.}
 Suppose the single evaluation of \(y\) returns \(S(y) = 190\) and \(A(y) = 0.860\). Then
@@ -554,30 +554,30 @@ P5 & Selection enforces a maximum loss relative to the starting model, set befor
 \subsection{Experimental Setup, Research Questions, and Reproducibility Protocol}\label{sec:exp_setup}
 This evaluation tests four empirical research questions under the exact mathematical protocol fixed in Section~3:
 \begin{itemize}
-\item \textbf{RQ1 (Baseline efficacy):} Under a fixed budget of 20 agents over 30 generations (620 validation forward passes, including the checkpoint at evaluation 1), does AFDC achieve lower validation spikes per sample than the uncalibrated checkpoint, synchronous constrained particle swarm optimization (PSO) \cite{thousif2024,kennedy1995}, uniform random search, and a $(1+1)$ local Gaussian walk (Tables~\ref{tab:main_nmnist}--\ref{tab:wilcoxon_dvs}, Figures~\ref{fig:conv_nmnist}--\ref{fig:box_dvs})?
-\item \textbf{RQ2 (Constraint satisfaction):} Does every returned solution strictly satisfy the preset maximum validation accuracy drop $\delta = 0.01$ relative to its starting checkpoint across all 30 seeds and methods (Tables~\ref{tab:datasets}, \ref{tab:main_nmnist}, and~\ref{tab:main_dvs})?
+\item \textbf{RQ1 (Baseline efficacy):} Under a fixed budget of 20 agents over 30 generations (620 validation forward passes, including the checkpoint at evaluation 1), does AFDC achieve lower validation spikes per sample than the uncalibrated checkpoint, synchronous constrained particle swarm optimization (PSO) \cite{thousif2024,kennedy1995}, a real-coded constrained genetic algorithm (GA with SBX crossover and polynomial mutation), uniform random search, a $(1+1)$ local Gaussian walk, and frozen-weight Direct Backprop surrogate-gradient calibration (Tables~\ref{tab:main_nmnist}--\ref{tab:direct_bp}, Figures~\ref{fig:conv_nmnist}--\ref{fig:box_dvs})?
+\item \textbf{RQ2 (Constraint satisfaction):} Does every returned derivative-free solution strictly satisfy the preset maximum validation accuracy drop $\delta = 0.01$ relative to its starting checkpoint across all 30 seeds, in contrast to penalty-weighted Direct Backprop (Tables~\ref{tab:datasets}, \ref{tab:main_nmnist}, \ref{tab:main_dvs}, and~\ref{tab:direct_bp})?
 \item \textbf{RQ3 (Property P2 and operator ablations):} Does joint layer-wise calibration of firing threshold and membrane leak ($\vartheta_{\ell}, \beta_{\ell}$) outperform calibrating thresholds alone ($\beta_{\ell} = \beta_{\ell}^{0}$) or membrane leak alone ($\vartheta_{\ell} = \vartheta_{\ell}^{0}$), and how sensitive is AFDC to removing scale-factor decay, convex anchor bound repair, or layer-paired crossover (Table~\ref{tab:ablation}, Figures~\ref{fig:ablation_p2} and~\ref{fig:ablation_ops})?
-\item \textbf{RQ4 (Sealed-test generalization and energy proxy):} Do validation-calibrated neuron parameters transfer spike and synaptic-operation reductions to the sealed official test split without re-tuning, and when does finite validation size expose accuracy-floor generalization gaps (Tables~\ref{tab:main_nmnist}--\ref{tab:wilcoxon_dvs})?
+\item \textbf{RQ4 (Sealed-test generalization and internal synaptic operations):} Do validation-calibrated neuron parameters transfer spike and internal spike-driven synaptic-operation reductions to the sealed official test split without re-tuning, and when does finite validation size expose accuracy-floor generalization gaps (Tables~\ref{tab:main_nmnist}--\ref{tab:wilcoxon_dvs})?
 \end{itemize}
 
-Table~\ref{tab:datasets} summarizes both event-based benchmarks and their frozen checkpoints. Both N-MNIST \cite{orchard2015} and DVS128 Gesture \cite{amir2017} use an identical two-layer feedforward leaky integrate-and-fire classifier ($L=2$, decision dimension $D=4$, hidden width 40, initial $\vartheta^{0} = 1.0$, initial $\beta^{0} = 0.8$, soft membrane reset, spike-count argmax readout, dropout disabled). A class-stratified validation fraction of 0.10 is drawn once at seed 2026 before training; surrogate-gradient Adam updates read only the 90\% fit split. N-MNIST recordings are binned into 10 binary-occupancy frames of 30000 microseconds on a 17 by 17 spatial grid (pool factor 2), with mean active-channel fraction 0.1292 in frame 1 and 0.1368 in frame 10. DVS128 Gesture recordings are streamed directly from the official compressed archives into 10 binary-occupancy frames with spatial pool factor 2 over a 6-second window selected by the 70\% training-event coverage rule (mean active-channel fraction 0.3947 in frame 1 and 0.2524 in frame 10), and trained for an Adam update count matched to N-MNIST so its smaller recording count receives equivalent gradient steps.
+Table~\ref{tab:datasets} summarizes both event-based benchmarks and their frozen checkpoints. Both N-MNIST \cite{orchard2015} and DVS128 Gesture \cite{amir2017} use an identical three-layer feedforward leaky integrate-and-fire classifier ($L=3$, hidden widths 64 and 32, decision dimension $D=6$, initial $\vartheta^{0} = 1.0$, initial $\beta^{0} = 0.8$, decoding half-ranges $\eta_{\vartheta} = 0.85$ and $\eta_{\beta} = 0.45$, soft membrane reset, spike-count argmax readout, dropout disabled). A class-stratified validation fraction of 0.10 is drawn once at seed 2026 before training; surrogate-gradient AdamW updates read only the 90\% fit split. N-MNIST recordings are binned into 10 binary-occupancy frames of 30000 microseconds on a 17 by 17 spatial grid (pool factor 2), while DVS128 Gesture recordings are streamed from the official archives into 10 frames over a 6-second window selected by the 70\% training-event coverage rule and 2$\times$2 mean-pooled to $32 \times 32 \times 2$ density frames to prevent hidden-layer current saturation.
 
-Every stochastic optimizer runs across 30 independent seeds (0 through 29) under the identical 620-evaluation budget. Constrained PSO places particle 0 at the checkpoint with zero initial velocity, samples the remaining 19 particles from the same Gaussian neighborhood ($\sigma = 0.08$), decays inertia linearly from 0.72 to 0.40 with cognitive and social weights 1.50 and velocity cap 0.25, clips positions to $[0,1]^{4}$, and updates personal and global bests strictly via the Section~3 feasibility-first dominance rule $\prec$. Uniform random search evaluates the checkpoint at evaluation 1 followed by 619 uniform draws in $[0,1]^{4}$; the $(1+1)$ local Gaussian walk perturbs its current best feasible point with $\mathcal{N}(0, 0.08^{2} I_{4})$. All optimizers, the LIF forward/backward engine, and the statistical tests were implemented from scratch in Python and NumPy 2.5.1 without external metaheuristic libraries and executed on 16 CPU threads (15.3 GiB RAM, no GPU). In accordance with open-science reproducibility standards, the complete from-scratch NumPy source code, deterministic split indices, frozen checkpoints, and all 540 per-seed JSON run logs are included in the companion repository.
+Every stochastic optimizer runs across 30 independent seeds (0 through 29) under the identical 620-evaluation budget. Constrained PSO places particle 0 at the checkpoint with zero initial velocity, samples the remaining 19 particles from the same Gaussian neighborhood ($\sigma = 0.08$), decays inertia linearly from 0.72 to 0.40 with cognitive and social weights 1.50 and velocity cap 0.25, clips positions to $[0,1]^{6}$, and updates personal and global bests strictly via the Section~3 feasibility-first dominance rule $\prec$. Constrained GA uses the identical initial population, binary tournament selection under $\prec$, simulated binary crossover ($p_c = 0.90$, $\eta_c = 15.0$), polynomial mutation ($p_m = 1/D$, $\eta_m = 20.0$), and elitist $(\mu + \mu)$ survival sorted by $\prec$. Uniform random search evaluates the checkpoint at evaluation 1 followed by 619 uniform draws in $[0,1]^{6}$; the $(1+1)$ local Gaussian walk perturbs its current best feasible point with $\mathcal{N}(0, 0.08^{2} I_{6})$. Direct Backprop optimizes the same 6 neuron parameters $(\vartheta, \beta)$ with frozen weights by surrogate-gradient Adam on the fit split, for 3 epochs on N-MNIST and 25 epochs on DVS128 Gesture, at each of six spike-rate penalty weights $\lambda$. All optimizers, the 3-layer LIF forward/backward engine, and the statistical tests were implemented from scratch in Python and NumPy 2.5.1 without external metaheuristic libraries and executed on 16 CPU threads (15.3 GiB RAM, no GPU). In accordance with open-science reproducibility standards, the complete from-scratch NumPy source code, deterministic split indices, frozen checkpoints, and all 600 per-seed stochastic JSON run logs plus Direct Backprop sweeps are included in the companion repository.
 
 \begin{table}[ht]\centering\small\setlength{\tabcolsep}{4.5pt}
-\caption{Neuromorphic benchmark encoding and frozen-checkpoint summary prior to derivative-free calibration. Validation splits are stratified once at seed 2026 before weight training; the official test splits remain sealed until calibration terminates.}\label{tab:datasets}
-\begin{tabular}{@{}lcc@{}}\toprule
+\caption{Neuromorphic benchmark encoding and frozen 3-layer LIF checkpoint summary prior to calibration ($L=3$, widths 64--32--$C$, $D=6$). Validation splits are stratified once at seed 2026 before weight training; the official test splits remain sealed until calibration terminates.}\label{tab:datasets}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lcc@{}}\toprule
 Quantity & N-MNIST \cite{orchard2015} & DVS128 Gesture \cite{amir2017} \\
 \midrule
-Pooled spatial grid ($H \times W \times P$) & $17 \times 17 \times 2$ & $64 \times 64 \times 2$ \\
+Spatial input grid ($H \times W \times P$) & $17 \times 17 \times 2$ & $32 \times 32 \times 2$ (2$\times$2 mean-pooled) \\
 Temporal frames $\Tsim$ (train event coverage) & 10 (99.77\%) & 10 (86.43\%) \\
 Fit / validation / sealed-test samples & 54001 / 5999 / 10000 & 967 / 110 / 264 \\
 Training class count range (min--max) & 5421--6742 & 97--98 \\
-Checkpoint Adam epochs (batch 256, lr 0.002) & 12 & 633 \\
-Checkpoint fit / validation / test accuracy (\%) & 97.20 / 94.37 / 94.82 & 99.59 / 52.73 / 54.92 \\
-Validation floor ($\delta = 0.01$, min correct / $n_{\mathrm{val}}$) & 5602 / 5999 & 57 / 110 \\
-Checkpoint validation / test spikes per sample & 118.67 / 120.28 & 222.95 / 222.91 \\
-\bottomrule\end{tabular}\end{table}
+AdamW checkpoint epochs (wd / lr) & 12 (0.001 / 0.0020) & 70 (0.080 / 0.0008) \\
+Checkpoint fit / validation / test accuracy (\%) & 98.10 / 94.87 / 95.03 & 96.17 / 70.91 / 64.02 \\
+Validation floor ($\delta = 0.01$, min correct / $n_{\mathrm{val}}$) & 5632 / 5999 & 77 / 110 \\
+Checkpoint val / test spikes per sample & 247.08 / 247.19 & 166.45 / 168.00 \\
+\bottomrule\end{tabular}}\end{table}
 
 \subsection{Comparative Empirical Results, Convergence, and Statistical Significance}\label{sec:exp_results}
 
@@ -585,7 +585,7 @@ Checkpoint validation / test spikes per sample & 118.67 / 120.28 & 222.95 / 222.
 
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{3.5pt}
 
-\caption{Comparative baseline evaluation on N-MNIST across 30 independent seeds under the exact 620-evaluation validation budget ($N=20, T=30$). Best denotes the minimum per-sample validation spike rate achieved across the 30 seeds; Opt.\ Gap (\%) is measured relative to the lowest mean baseline row; Holm $p$ adjusts two-sided paired Wilcoxon signed-rank tests against AFDC across the four-baseline family.}\label{tab:main_nmnist}
+\caption{Comparative baseline evaluation on N-MNIST across 30 independent seeds under the exact 620-evaluation validation budget ($N=20, T=30, D=6$). Best denotes the minimum per-sample validation spike rate achieved across the 30 seeds; Gap (\%) is measured relative to the lowest mean baseline row; Holm $p$ adjusts two-sided paired Wilcoxon signed-rank tests against AFDC across the five-baseline family.}\label{tab:main_nmnist}
 
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule
 
@@ -593,19 +593,21 @@ Method & Val.\ spikes & Best & Gap (\%) & Val.\ acc.\ (\%) & Test spikes & Test 
 
 \midrule
 
-Checkpoint (uncalibrated) & 118.67 & 118.67 & 23.44 & 94.37 & 120.28 & 94.82 & $p<0.001$\\
+Checkpoint (uncalibrated) & 247.08 & 247.08 & 47.94 & 94.87 & 247.19 & 95.03 & $p<0.001$\\
 
-AFDC (joint $\vartheta, \beta$) & 96.14 $\pm$ 0.85 & 94.81 & 0.00 & 93.41 $\pm$ 0.03 & 97.55 $\pm$ 0.85 & 94.10 $\pm$ 0.11 & ---\\
+AFDC (joint $\vartheta, \beta$) & 167.01 $\pm$ 6.38 & 159.51 & 0.00 & 93.93 $\pm$ 0.04 & 167.18 $\pm$ 6.38 & 94.44 $\pm$ 0.18 & ---\\
 
-Constrained PSO & 96.70 $\pm$ 0.74 & 95.71 & 0.58 & 93.39 $\pm$ 0.01 & 98.09 $\pm$ 0.74 & 94.12 $\pm$ 0.10 & $p=0.018$\\
+Constrained PSO & 170.45 $\pm$ 5.85 & 159.38 & 2.06 & 93.91 $\pm$ 0.03 & 170.62 $\pm$ 5.83 & 94.48 $\pm$ 0.15 & $p=0.062$\\
 
-Uniform random & 98.18 $\pm$ 0.82 & 96.08 & 2.12 & 93.47 $\pm$ 0.07 & 99.58 $\pm$ 0.82 & 94.24 $\pm$ 0.11 & $p<0.001$\\
+Constrained GA (SBX) & 181.28 $\pm$ 5.06 & 168.93 & 8.54 & 93.91 $\pm$ 0.03 & 181.55 $\pm$ 5.07 & 94.47 $\pm$ 0.15 & $p<0.001$\\
 
-Local Gaussian $(1+1)$ & 97.39 $\pm$ 1.23 & 95.46 & 1.30 & 93.40 $\pm$ 0.02 & 98.79 $\pm$ 1.22 & 94.16 $\pm$ 0.15 & $p<0.001$\\
+Uniform random & 182.31 $\pm$ 6.76 & 165.95 & 9.16 & 94.06 $\pm$ 0.14 & 182.34 $\pm$ 6.82 & 94.69 $\pm$ 0.22 & $p<0.001$\\
+
+Local Gaussian $(1+1)$ & 167.97 $\pm$ 7.25 & 161.20 & 0.58 & 93.94 $\pm$ 0.05 & 168.11 $\pm$ 7.15 & 94.41 $\pm$ 0.16 & $p=0.886$\\
 
 \bottomrule\end{tabular}}\end{table}
 
-On N-MNIST (Table~\ref{tab:main_nmnist}, Figures~\ref{fig:conv_nmnist} and~\ref{fig:box_nmnist}), AFDC reduced mean validation spikes per sample from 118.67 to 96.14 $\pm$ 0.85 (best seed 94.81; -18.99\% vs.\ checkpoint; optimality gap 0.00\% to the lowest baseline mean), requiring 14.05 seconds per seed on CPU and returning the unmodified checkpoint on 0 of 30 seeds. All 30 seeds satisfied the validation floor of 5602 correct predictions out of 5999 (mean validation accuracy 93.41\% $\pm$ 0.03\%). Across the 30 seeds, AFDC shifted the hidden and output firing thresholds from 1.00 to 1.27 $\pm$ 0.05 and 1.22 $\pm$ 0.10, and shifted the membrane retentions from 0.80 to 0.73 $\pm$ 0.07 and 0.90 $\pm$ 0.06. Decomposing spikes by layer explains the synaptic-operation behavior: hidden-layer validation spikes moved from 104.47 to 84.80 $\pm$ 1.42 (-18.84\%), while output-layer spikes moved from 14.20 to 11.34 $\pm$ 1.00 (-20.10\%). Consequently, spike-driven hidden-to-output synaptic operations moved from 1044.7 to 848.0 $\pm$ 14.2 (-18.84\%), whereas total synaptic operations—including the frozen input-to-hidden fan-out—moved from 35130.2 to 34933.5 $\pm$ 14.2 (-0.56\%).
+On N-MNIST (Table~\ref{tab:main_nmnist}, Figures~\ref{fig:conv_nmnist} and~\ref{fig:box_nmnist}), AFDC reduced mean validation spikes per sample from 247.08 to 167.01 $\pm$ 6.38 (best seed 159.51; -32.41\% vs.\ checkpoint; optimality gap 0.00\% to the lowest baseline mean), requiring 43.57 seconds per seed on CPU and returning the unmodified checkpoint on 0 of 30 seeds. All 30 seeds satisfied the validation floor of 5632 correct predictions out of 5999 (mean validation accuracy 93.93\% $\pm$ 0.04\%). Across the 30 seeds, AFDC shifted the three layer thresholds $(\vartheta_{1}, \vartheta_{2}, \vartheta_{3})$ from 1.00 to (1.40 $\pm$ 0.12, 1.76 $\pm$ 0.15, 0.93 $\pm$ 0.21) and membrane retentions $(\beta_{1}, \beta_{2}, \beta_{3})$ from 0.80 to (0.85 $\pm$ 0.12, 0.97 $\pm$ 0.06, 0.94 $\pm$ 0.08). Layer-wise validation spikes moved from (129.74, 104.26, 13.09) to (102.56, 53.40, 11.04) across layers 1, 2, and 3. Consequently, spike-driven internal synaptic operations (layer 1$\to$2 and layer 2$\to$3) dropped from 5194.1 to 3816.1 $\pm$ 167.9 (-26.53\%), while total synaptic operations—including the frozen input-to-hidden fan-out—moved from 59730.9 to 58352.9 $\pm$ 167.9 (-2.31\%).
 
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{4.5pt}
 
@@ -617,27 +619,31 @@ Split & Baseline comparator & Mean diff. & Wins ($+/-/=$) & Raw $p$ & Holm $p$\\
 
 \midrule
 
-Validation & Checkpoint (uncalibrated) & -22.53 & 30/0/0 & $p<0.001$ & $p<0.001$\\
+Validation & Checkpoint (uncalibrated) & -80.07 & 30/0/0 & $p<0.001$ & $p<0.001$\\
 
-Validation & Constrained PSO & -0.56 & 20/10/0 & $p=0.018$ & $p=0.018$\\
+Validation & Constrained PSO & -3.44 & 19/11/0 & $p=0.031$ & $p=0.062$\\
 
-Validation & Uniform random & -2.03 & 29/1/0 & $p<0.001$ & $p<0.001$\\
+Validation & Constrained GA (SBX) & -14.26 & 27/3/0 & $p<0.001$ & $p<0.001$\\
 
-Validation & Local Gaussian $(1+1)$ & -1.25 & 23/7/0 & $p<0.001$ & $p<0.001$\\
+Validation & Uniform random & -15.29 & 28/2/0 & $p<0.001$ & $p<0.001$\\
 
-Sealed test & Checkpoint (uncalibrated) & -22.73 & 30/0/0 & $p<0.001$ & $p<0.001$\\
+Validation & Local Gaussian $(1+1)$ & -0.96 & 15/15/0 & $p=0.886$ & $p=0.886$\\
 
-Sealed test & Constrained PSO & -0.54 & 20/10/0 & $p=0.026$ & $p=0.026$\\
+Sealed test & Checkpoint (uncalibrated) & -80.01 & 30/0/0 & $p<0.001$ & $p<0.001$\\
 
-Sealed test & Uniform random & -2.03 & 29/1/0 & $p<0.001$ & $p<0.001$\\
+Sealed test & Constrained PSO & -3.44 & 19/11/0 & $p=0.029$ & $p=0.058$\\
 
-Sealed test & Local Gaussian $(1+1)$ & -1.24 & 23/7/0 & $p<0.001$ & $p<0.001$\\
+Sealed test & Constrained GA (SBX) & -14.37 & 27/3/0 & $p<0.001$ & $p<0.001$\\
+
+Sealed test & Uniform random & -15.17 & 28/2/0 & $p<0.001$ & $p<0.001$\\
+
+Sealed test & Local Gaussian $(1+1)$ & -0.94 & 15/15/0 & $p=0.902$ & $p=0.902$\\
 
 \bottomrule\end{tabular}\end{table}
 
-Pairwise baseline outcomes on N-MNIST (Table~\ref{tab:wilcoxon_nmnist}): AFDC's mean validation spike total is lower than Constrained PSO (AFDC lower on 20/30 seeds, raw $p=0.018$, Holm $p=0.018$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Uniform random (AFDC lower on 29/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Local Gaussian $(1+1)$ (AFDC lower on 23/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
+Pairwise baseline outcomes on N-MNIST (Table~\ref{tab:wilcoxon_nmnist}): AFDC's mean validation spike total is lower than Constrained PSO (AFDC lower on 19/30 seeds, raw $p=0.031$, Holm $p=0.062$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Constrained GA (SBX) (AFDC lower on 27/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Uniform random (AFDC lower on 28/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Local Gaussian $(1+1)$ (AFDC lower on 15/30 seeds, raw $p=0.886$, Holm $p=0.886$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
 
-On the sealed test split (10000 samples, 99.81\% event coverage, test class counts 892--1135), AFDC lowered mean spikes per sample from 120.28 to 97.55 $\pm$ 0.85 (-18.90\%). Mean test synaptic operations per sample were 34508.6 for AFDC versus 34707.0 for the checkpoint. Mean sealed-test accuracy was 94.10\% $\pm$ 0.11\% against 94.82\% for the checkpoint, with 30 of 30 seeds remaining within 1.00 percentage point of checkpoint test accuracy. AFDC's mean test spike total is lower than Constrained PSO (AFDC lower on 20/30 seeds, raw $p=0.026$, Holm $p=0.026$, 30 nonzero pairs). AFDC's mean test spike total is lower than Uniform random (AFDC lower on 29/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is lower than Local Gaussian $(1+1)$ (AFDC lower on 23/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
+On the sealed test split (10000 samples, 99.81\% event coverage, test class counts 892--1135), AFDC lowered mean spikes per sample from 247.19 to 167.18 $\pm$ 6.38 (-32.37\%). Mean sealed-test internal synaptic operations moved from 5202.2 to 3828.4 $\pm$ 167.9 (-26.41\%), and total test synaptic operations were 57663.2 versus 59037.1 for the checkpoint. Mean sealed-test accuracy was 94.44\% $\pm$ 0.18\% against 95.03\% for the checkpoint, with 29 of 30 seeds remaining within 1.00 percentage point of checkpoint test accuracy. AFDC's mean test spike total is lower than Constrained PSO (AFDC lower on 19/30 seeds, raw $p=0.029$, Holm $p=0.058$, 30 nonzero pairs). AFDC's mean test spike total is lower than Constrained GA (SBX) (AFDC lower on 27/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is lower than Uniform random (AFDC lower on 28/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is lower than Local Gaussian $(1+1)$ (AFDC lower on 15/30 seeds, raw $p=0.902$, Holm $p=0.902$, 30 nonzero pairs). AFDC's mean test spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.88\linewidth]{../figures/convergence_nmnist.pdf}
@@ -645,7 +651,7 @@ On the sealed test split (10000 samples, 99.81\% event coverage, test class coun
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.96\linewidth]{../figures/boxplot_nmnist.pdf}
+\includegraphics[width=0.98\linewidth]{../figures/boxplot_nmnist.pdf}
 \caption{Distribution of final validation and sealed-test spikes per sample across all 30 seeds on N-MNIST (box interquartile range, median bar, whiskers, jittered individual seeds, and dashed checkpoint reference).}\label{fig:box_nmnist}
 \end{figure}
 
@@ -653,7 +659,7 @@ On the sealed test split (10000 samples, 99.81\% event coverage, test class coun
 
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{3.5pt}
 
-\caption{Comparative baseline evaluation on DVS128 Gesture across 30 independent seeds under the exact 620-evaluation validation budget ($N=20, T=30$). Best denotes the minimum per-sample validation spike rate achieved across the 30 seeds; Opt.\ Gap (\%) is measured relative to the lowest mean baseline row; Holm $p$ adjusts two-sided paired Wilcoxon signed-rank tests against AFDC across the four-baseline family.}\label{tab:main_dvs}
+\caption{Comparative baseline evaluation on DVS128 Gesture across 30 independent seeds under the exact 620-evaluation validation budget ($N=20, T=30, D=6$). Best denotes the minimum per-sample validation spike rate achieved across the 30 seeds; Gap (\%) is measured relative to the lowest mean baseline row; Holm $p$ adjusts two-sided paired Wilcoxon signed-rank tests against AFDC across the five-baseline family.}\label{tab:main_dvs}
 
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule
 
@@ -661,19 +667,21 @@ Method & Val.\ spikes & Best & Gap (\%) & Val.\ acc.\ (\%) & Test spikes & Test 
 
 \midrule
 
-Checkpoint (uncalibrated) & 222.95 & 222.95 & 6.21 & 52.73 & 222.91 & 54.92 & $p<0.001$\\
+Checkpoint (uncalibrated) & 166.45 & 166.45 & 50.45 & 70.91 & 168.00 & 64.02 & $p<0.001$\\
 
-AFDC (joint $\vartheta, \beta$) & 209.99 $\pm$ 0.38 & 209.85 & 0.03 & 51.88 $\pm$ 0.33 & 210.24 $\pm$ 0.35 & 52.55 $\pm$ 0.34 & ---\\
+AFDC (joint $\vartheta, \beta$) & 110.63 $\pm$ 6.81 & 102.37 & 0.00 & 70.42 $\pm$ 0.66 & 113.67 $\pm$ 6.51 & 60.48 $\pm$ 1.97 & ---\\
 
-Constrained PSO & 210.00 $\pm$ 0.34 & 209.85 & 0.04 & 51.82 $\pm$ 0.00 & 210.23 $\pm$ 0.32 & 52.34 $\pm$ 0.58 & $p=0.259$\\
+Constrained PSO & 111.32 $\pm$ 7.07 & 100.84 & 0.62 & 70.18 $\pm$ 0.55 & 114.11 $\pm$ 6.94 & 60.37 $\pm$ 1.54 & $p=1.000$\\
 
-Uniform random & 211.21 $\pm$ 0.57 & 210.28 & 0.62 & 52.70 $\pm$ 1.05 & 211.37 $\pm$ 0.53 & 52.77 $\pm$ 0.75 & $p<0.001$\\
+Constrained GA (SBX) & 123.14 $\pm$ 5.55 & 112.27 & 11.31 & 70.27 $\pm$ 0.49 & 125.68 $\pm$ 5.18 & 62.30 $\pm$ 1.96 & $p<0.001$\\
 
-Local Gaussian $(1+1)$ & 209.92 $\pm$ 0.04 & 209.86 & 0.00 & 51.82 $\pm$ 0.00 & 210.15 $\pm$ 0.03 & 52.74 $\pm$ 0.41 & $p=0.259$\\
+Uniform random & 115.91 $\pm$ 3.42 & 109.78 & 4.77 & 71.27 $\pm$ 1.46 & 118.51 $\pm$ 3.33 & 62.40 $\pm$ 1.89 & $p=0.004$\\
+
+Local Gaussian $(1+1)$ & 110.94 $\pm$ 8.53 & 102.63 & 0.28 & 70.36 $\pm$ 0.70 & 114.09 $\pm$ 8.48 & 59.65 $\pm$ 1.81 & $p=1.000$\\
 
 \bottomrule\end{tabular}}\end{table}
 
-On DVS128 Gesture (Table~\ref{tab:main_dvs}, Figures~\ref{fig:conv_dvs} and~\ref{fig:box_dvs}), AFDC reduced mean validation spikes per sample from 222.95 to 209.99 $\pm$ 0.38 (best seed 209.85; -5.82\% vs.\ checkpoint; optimality gap 0.03\% to the lowest baseline mean), requiring 0.62 seconds per seed on CPU and returning the unmodified checkpoint on 0 of 30 seeds. All 30 seeds satisfied the validation floor of 57 correct predictions out of 110 (mean validation accuracy 51.88\% $\pm$ 0.33\%). Across the 30 seeds, AFDC shifted the hidden and output firing thresholds from 1.00 to 1.47 $\pm$ 0.07 and 1.49 $\pm$ 0.01, and shifted the membrane retentions from 0.80 to 0.67 $\pm$ 0.01 and 0.65 $\pm$ 0.02. Decomposing spikes by layer explains the synaptic-operation behavior: hidden-layer validation spikes moved from 203.44 to 202.12 $\pm$ 0.16 (-0.65\%), while output-layer spikes moved from 19.52 to 7.87 $\pm$ 0.35 (-59.70\%). Consequently, spike-driven hidden-to-output synaptic operations moved from 2237.8 to 2223.3 $\pm$ 1.7 (-0.65\%), whereas total synaptic operations—including the frozen input-to-hidden fan-out—moved from 1106532.3 to 1106517.9 $\pm$ 1.7 (-0.00\%).
+On DVS128 Gesture (Table~\ref{tab:main_dvs}, Figures~\ref{fig:conv_dvs} and~\ref{fig:box_dvs}), AFDC reduced mean validation spikes per sample from 166.45 to 110.63 $\pm$ 6.81 (best seed 102.37; -33.53\% vs.\ checkpoint; optimality gap 0.00\% to the lowest baseline mean), requiring 0.94 seconds per seed on CPU and returning the unmodified checkpoint on 0 of 30 seeds. All 30 seeds satisfied the validation floor of 77 correct predictions out of 110 (mean validation accuracy 70.42\% $\pm$ 0.66\%). Across the 30 seeds, AFDC shifted the three layer thresholds $(\vartheta_{1}, \vartheta_{2}, \vartheta_{3})$ from 1.00 to (1.57 $\pm$ 0.26, 1.72 $\pm$ 0.19, 1.13 $\pm$ 0.32) and membrane retentions $(\beta_{1}, \beta_{2}, \beta_{3})$ from 0.80 to (0.72 $\pm$ 0.14, 0.91 $\pm$ 0.11, 0.84 $\pm$ 0.14). Layer-wise validation spikes moved from (88.79, 62.05, 15.60) to (72.57, 30.17, 7.90) across layers 1, 2, and 3. Consequently, spike-driven internal synaptic operations (layer 1$\to$2 and layer 2$\to$3) dropped from 3523.9 to 2654.0 $\pm$ 186.3 (-24.69\%), while total synaptic operations—including the frozen input-to-hidden fan-out—moved from 785064.6 to 784194.6 $\pm$ 186.3 (-0.11\%).
 
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{4.5pt}
 
@@ -685,27 +693,31 @@ Split & Baseline comparator & Mean diff. & Wins ($+/-/=$) & Raw $p$ & Holm $p$\\
 
 \midrule
 
-Validation & Checkpoint (uncalibrated) & -12.97 & 30/0/0 & $p<0.001$ & $p<0.001$\\
+Validation & Checkpoint (uncalibrated) & -55.81 & 30/0/0 & $p<0.001$ & $p<0.001$\\
 
-Validation & Constrained PSO & -0.01 & 17/11/2 & $p=0.130$ & $p=0.259$\\
+Validation & Constrained PSO & -0.68 & 16/14/0 & $p=0.636$ & $p=1.000$\\
 
-Validation & Uniform random & -1.23 & 29/1/0 & $p<0.001$ & $p<0.001$\\
+Validation & Constrained GA (SBX) & -12.51 & 26/4/0 & $p<0.001$ & $p<0.001$\\
 
-Validation & Local Gaussian $(1+1)$ & 0.07 & 22/7/1 & $p=0.141$ & $p=0.259$\\
+Validation & Uniform random & -5.28 & 24/6/0 & $p=0.001$ & $p=0.004$\\
 
-Sealed test & Checkpoint (uncalibrated) & -12.66 & 30/0/0 & $p<0.001$ & $p<0.001$\\
+Validation & Local Gaussian $(1+1)$ & -0.30 & 13/17/0 & $p=0.902$ & $p=1.000$\\
 
-Sealed test & Constrained PSO & 0.01 & 16/13/1 & $p=0.358$ & $p=0.716$\\
+Sealed test & Checkpoint (uncalibrated) & -54.33 & 30/0/0 & $p<0.001$ & $p<0.001$\\
 
-Sealed test & Uniform random & -1.13 & 28/2/0 & $p<0.001$ & $p<0.001$\\
+Sealed test & Constrained PSO & -0.44 & 16/14/0 & $p=0.727$ & $p=1.000$\\
 
-Sealed test & Local Gaussian $(1+1)$ & 0.09 & 13/15/2 & $p=0.561$ & $p=0.716$\\
+Sealed test & Constrained GA (SBX) & -12.01 & 27/3/0 & $p<0.001$ & $p<0.001$\\
+
+Sealed test & Uniform random & -4.84 & 24/6/0 & $p=0.002$ & $p=0.006$\\
+
+Sealed test & Local Gaussian $(1+1)$ & -0.42 & 13/17/0 & $p=0.821$ & $p=1.000$\\
 
 \bottomrule\end{tabular}\end{table}
 
-Pairwise baseline outcomes on DVS128 Gesture (Table~\ref{tab:wilcoxon_dvs}): AFDC's mean validation spike total is lower than Constrained PSO (AFDC lower on 17/30 seeds, raw $p=0.130$, Holm $p=0.259$, 28 nonzero pairs). AFDC's mean validation spike total is lower than Uniform random (AFDC lower on 29/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is higher than Local Gaussian $(1+1)$ (AFDC lower on 22/30 seeds, raw $p=0.141$, Holm $p=0.259$, 29 nonzero pairs). AFDC's mean validation spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
+Pairwise baseline outcomes on DVS128 Gesture (Table~\ref{tab:wilcoxon_dvs}): AFDC's mean validation spike total is lower than Constrained PSO (AFDC lower on 16/30 seeds, raw $p=0.636$, Holm $p=1.000$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Constrained GA (SBX) (AFDC lower on 26/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Uniform random (AFDC lower on 24/30 seeds, raw $p=0.001$, Holm $p=0.004$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Local Gaussian $(1+1)$ (AFDC lower on 13/30 seeds, raw $p=0.902$, Holm $p=1.000$, 30 nonzero pairs). AFDC's mean validation spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
 
-On the sealed test split (264 samples, 84.15\% event coverage, test class counts 24--24), AFDC lowered mean spikes per sample from 222.91 to 210.24 $\pm$ 0.35 (-5.68\%). Mean test synaptic operations per sample were 1211043.6 for AFDC versus 1211054.9 for the checkpoint. Mean sealed-test accuracy was 52.55\% $\pm$ 0.34\% against 54.92\% for the checkpoint, with 0 of 30 seeds remaining within 1.00 percentage point of checkpoint test accuracy. AFDC's mean test spike total is higher than Constrained PSO (AFDC lower on 16/30 seeds, raw $p=0.358$, Holm $p=0.716$, 29 nonzero pairs). AFDC's mean test spike total is lower than Uniform random (AFDC lower on 28/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is higher than Local Gaussian $(1+1)$ (AFDC lower on 13/30 seeds, raw $p=0.561$, Holm $p=0.716$, 28 nonzero pairs). AFDC's mean test spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
+On the sealed test split (264 samples, 84.15\% event coverage, test class counts 24--24), AFDC lowered mean spikes per sample from 168.00 to 113.67 $\pm$ 6.51 (-32.34\%). Mean sealed-test internal synaptic operations moved from 3544.6 to 2722.7 $\pm$ 169.7 (-23.19\%), and total test synaptic operations were 831540.7 versus 832362.5 for the checkpoint. Mean sealed-test accuracy was 60.48\% $\pm$ 1.97\% against 64.02\% for the checkpoint, with 3 of 30 seeds remaining within 1.00 percentage point of checkpoint test accuracy. AFDC's mean test spike total is lower than Constrained PSO (AFDC lower on 16/30 seeds, raw $p=0.727$, Holm $p=1.000$, 30 nonzero pairs). AFDC's mean test spike total is lower than Constrained GA (SBX) (AFDC lower on 27/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean test spike total is lower than Uniform random (AFDC lower on 24/30 seeds, raw $p=0.002$, Holm $p=0.006$, 30 nonzero pairs). AFDC's mean test spike total is lower than Local Gaussian $(1+1)$ (AFDC lower on 13/30 seeds, raw $p=0.821$, Holm $p=1.000$, 30 nonzero pairs). AFDC's mean test spike total is lower than Checkpoint (uncalibrated) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs).
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.88\linewidth]{../figures/convergence_dvs.pdf}
@@ -713,29 +725,75 @@ On the sealed test split (264 samples, 84.15\% event coverage, test class counts
 \end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.96\linewidth]{../figures/boxplot_dvs.pdf}
+\includegraphics[width=0.98\linewidth]{../figures/boxplot_dvs.pdf}
 \caption{Distribution of final validation and sealed-test spikes per sample across all 30 seeds on DVS128 Gesture (box interquartile range, median bar, whiskers, jittered individual seeds, and dashed checkpoint reference).}\label{fig:box_dvs}
 \end{figure}
 
+\subsubsection{Comparison Against Direct Surrogate-Gradient Calibration (Topic 09 Baseline)}\label{sec:direct_bp}
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{3.8pt}
+
+\caption{Direct Backprop (frozen-weight surrogate-gradient calibration of $(\vartheta, \beta)$ with spike-rate penalty $\lambda S$) compared against AFDC across a six-point $\lambda$ sweep on both benchmarks. Floor held indicates whether the final calibrated point satisfies the preset $\delta = 0.01$ validation accuracy floor.}\label{tab:direct_bp}
+
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrc@{}}\toprule
+
+Benchmark & Method / $\lambda$ & Val.\ spikes & $\Delta$ Val.\ spk (\%) & Val.\ acc.\ (\%) & Test spikes & Floor held\\
+
+\midrule
+
+N-MNIST & AFDC (30-seed mean) & 167.01 & -32.41\% & 93.93 & 167.18 & Yes (30/30)\\
+
+N-MNIST & Direct BP ($\lambda = 0.0005$) & 180.92 & -26.78\% & 94.32 & 181.15 & Yes\\
+
+N-MNIST & Direct BP ($\lambda = 0.001$) & 154.02 & -37.67\% & 92.98 & 154.16 & No\\
+
+N-MNIST & Direct BP ($\lambda = 0.003$) & 126.25 & -48.90\% & 89.73 & 126.53 & No\\
+
+N-MNIST & Direct BP ($\lambda = 0.01$) & 89.74 & -63.68\% & 76.11 & 90.42 & No\\
+
+N-MNIST & Direct BP ($\lambda = 0.03$) & 74.67 & -69.78\% & 66.48 & 75.46 & No\\
+
+N-MNIST & Direct BP ($\lambda = 0.1$) & 60.05 & -75.69\% & 25.85 & 60.73 & No\\
+
+\midrule
+
+DVS128 Gesture & AFDC (30-seed mean) & 110.63 & -33.53\% & 70.42 & 113.67 & Yes (30/30)\\
+
+DVS128 Gesture & Direct BP ($\lambda = 0.0005$) & 158.85 & -4.56\% & 69.09 & 160.39 & No\\
+
+DVS128 Gesture & Direct BP ($\lambda = 0.001$) & 145.53 & -12.57\% & 70.91 & 147.45 & Yes\\
+
+DVS128 Gesture & Direct BP ($\lambda = 0.003$) & 129.25 & -22.34\% & 72.73 & 131.23 & Yes\\
+
+DVS128 Gesture & Direct BP ($\lambda = 0.01$) & 106.14 & -36.23\% & 66.36 & 109.42 & No\\
+
+DVS128 Gesture & Direct BP ($\lambda = 0.03$) & 77.23 & -53.60\% & 38.18 & 81.93 & No\\
+
+DVS128 Gesture & Direct BP ($\lambda = 0.1$) & 59.83 & -64.06\% & 15.45 & 63.48 & No\\
+
+\bottomrule\end{tabular}}\end{table}
+
+Table~\ref{tab:direct_bp} contrasts AFDC directly against frozen-weight surrogate-gradient calibration (Direct Backprop) using exact BPTT gradients of the cross-entropy loss plus spike-rate penalty $\lambda S$ with respect to $(\vartheta_{\ell}, \beta_{\ell})$ inside the identical decoding box. On N-MNIST, 1 of 6 Direct Backprop penalty weights satisfied the validation floor (best feasible $\lambda = 0.0005$ at 180.92 spikes/sample and 94.32\% validation accuracy, versus AFDC's mean 167.01 spikes/sample), while 5 weights violated the accuracy floor. On DVS128 Gesture, 2 of 6 Direct Backprop penalty weights satisfied the validation floor (best feasible $\lambda = 0.003$ at 129.25 spikes/sample and 72.73\% validation accuracy, versus AFDC's mean 110.63 spikes/sample), while 4 weights violated the accuracy floor. Surrogate-gradient updates fold classification loss and spike count into one penalty weight. The sweep records which of those weights meet the preset floor and which do not. AFDC applies the floor as a constraint and does not require a penalty weight to be chosen.
+
 \subsection{Systematic Ablation Study: Property P2 and Differential-Evolution Operators}\label{sec:exp_ablation}
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{3.5pt}
-\caption{Component ablation study across 30 seeds under the identical 620-evaluation budget. Property P2 ablations lock one neuron coordinate per layer at its checkpoint value; DE operator ablations isolate linear scale decay, convex anchor bound repair, and layer-paired crossover. Holm $p$ is computed against full AFDC within the two-comparison P2 family and the three-comparison DE operator family.}\label{tab:ablation}
+\caption{Component ablation study across 30 seeds under the identical 620-evaluation budget ($L=3, D=6$). Property P2 ablations lock one neuron coordinate per layer at its checkpoint value; DE operator ablations isolate linear scale decay, convex anchor bound repair, and layer-paired crossover. Holm $p$ is computed against full AFDC within the two-comparison P2 family and the three-comparison DE operator family.}\label{tab:ablation}
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrrrrr@{}}\toprule
  & & \multicolumn{3}{c}{N-MNIST} & \multicolumn{3}{c}{DVS128 Gesture}\\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
 Variant & Mechanism tested & Val.\ spikes & Test spikes & Holm $p$ & Val.\ spikes & Test spikes & Holm $p$\\
 \midrule
-AFDC (joint $\vartheta, \beta$) & Full joint $(\vartheta, \beta)$ calibration & 96.14 $\pm$ 0.85 & 97.55 $\pm$ 0.85 & --- & 209.99 $\pm$ 0.38 & 210.24 $\pm$ 0.35 & ---\\
-AFDC, $\vartheta$-only ($\beta = \beta^{0}$) & Lock $\beta_{\ell} = \beta_{\ell}^{0}$ (violates P2) & 97.08 $\pm$ 0.85 & 98.45 $\pm$ 0.88 & $p<0.001$ & 213.18 $\pm$ 0.00 & 213.22 $\pm$ 0.01 & $p<0.001$\\
-AFDC, $\beta$-only ($\vartheta = \vartheta^{0}$) & Lock $\vartheta_{\ell} = \vartheta_{\ell}^{0}$ (violates P2) & 112.42 $\pm$ 0.00 & 113.98 $\pm$ 0.00 & $p<0.001$ & 219.95 $\pm$ 0.01 & 220.05 $\pm$ 0.01 & $p<0.001$\\
-AFDC, constant $F$ & Constant $F_{t} = F_{\max}$ & 95.94 $\pm$ 0.69 & 97.35 $\pm$ 0.67 & $p=0.883$ & 209.94 $\pm$ 0.34 & 210.19 $\pm$ 0.32 & $p=0.334$\\
-AFDC, clip-only repair & Wall clip only ($\alpha = 0$) & 96.14 $\pm$ 0.95 & 97.56 $\pm$ 0.95 & $p=1.000$ & 210.02 $\pm$ 0.42 & 210.26 $\pm$ 0.37 & $p=0.334$\\
-AFDC, scalar crossover & Per-coordinate crossover & 96.10 $\pm$ 0.79 & 97.51 $\pm$ 0.77 & $p=1.000$ & 210.08 $\pm$ 0.44 & 210.32 $\pm$ 0.43 & $p=0.334$\\
+AFDC (joint $\vartheta, \beta$) & Full joint $(\vartheta, \beta)$ calibration & 167.01 $\pm$ 6.38 & 167.18 $\pm$ 6.38 & --- & 110.63 $\pm$ 6.81 & 113.67 $\pm$ 6.51 & ---\\
+AFDC, $\vartheta$-only ($\beta = \beta^{0}$) & Lock $\beta_{\ell} = \beta_{\ell}^{0}$ (violates P2) & 177.24 $\pm$ 1.13 & 177.45 $\pm$ 1.12 & $p<0.001$ & 116.04 $\pm$ 2.85 & 118.49 $\pm$ 2.81 & $p<0.001$\\
+AFDC, $\beta$-only ($\vartheta = \vartheta^{0}$) & Lock $\vartheta_{\ell} = \vartheta_{\ell}^{0}$ (violates P2) & 207.13 $\pm$ 0.52 & 207.78 $\pm$ 0.51 & $p<0.001$ & 136.22 $\pm$ 3.09 & 139.47 $\pm$ 2.78 & $p<0.001$\\
+AFDC, constant $F$ & Constant $F_{t} = F_{\max}$ & 164.97 $\pm$ 3.93 & 165.09 $\pm$ 3.95 & $p=0.854$ & 108.42 $\pm$ 4.94 & 111.62 $\pm$ 4.69 & $p=0.629$\\
+AFDC, clip-only repair & Wall clip only ($\alpha = 0$) & 166.08 $\pm$ 6.57 & 166.23 $\pm$ 6.59 & $p=1.000$ & 109.80 $\pm$ 5.57 & 112.86 $\pm$ 5.35 & $p=0.923$\\
+AFDC, scalar crossover & Per-coordinate crossover & 167.10 $\pm$ 5.48 & 167.32 $\pm$ 5.50 & $p=1.000$ & 111.40 $\pm$ 8.55 & 114.42 $\pm$ 8.41 & $p=0.923$\\
 \bottomrule\end{tabular}}\end{table}
 
-Table~\ref{tab:ablation} and Figure~\ref{fig:ablation_p2} evaluate RQ3 by isolating Property P2 (joint threshold--leak co-calibration). On N-MNIST: AFDC's mean validation spike total is lower than AFDC, $\vartheta$-only ($\beta = \beta^{0}$) (AFDC lower on 21/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, $\beta$-only ($\vartheta = \vartheta^{0}$) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). On DVS128 Gesture: AFDC's mean validation spike total is lower than AFDC, $\vartheta$-only ($\beta = \beta^{0}$) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, $\beta$-only ($\vartheta = \vartheta^{0}$) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). Adjusting membrane retention alone leaves firing thresholds at 1.00 and yields only modest spike savings before hitting the decoding bounds, whereas adjusting thresholds alone cannot lower leak to flush subthreshold residual charge between frames; co-tuning both coordinates unlocks lower feasible spike counts on both datasets.
+Table~\ref{tab:ablation} and Figure~\ref{fig:ablation_p2} evaluate RQ3 by isolating Property P2 (joint threshold--leak co-calibration). On N-MNIST: AFDC's mean validation spike total is lower than AFDC, $\vartheta$-only ($\beta = \beta^{0}$) (AFDC lower on 28/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, $\beta$-only ($\vartheta = \vartheta^{0}$) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). On DVS128 Gesture: AFDC's mean validation spike total is lower than AFDC, $\vartheta$-only ($\beta = \beta^{0}$) (AFDC lower on 24/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, $\beta$-only ($\vartheta = \vartheta^{0}$) (AFDC lower on 30/30 seeds, raw $p<0.001$, Holm $p<0.001$, 30 nonzero pairs). Adjusting membrane retention alone leaves firing thresholds at 1.00 and yields limited spike savings, whereas adjusting thresholds alone cannot lower leak to flush subthreshold residual charge between frames; co-tuning both coordinates unlocks lower feasible spike counts on both benchmarks.
 
-Figure~\ref{fig:ablation_ops} and the lower rows of Table~\ref{tab:ablation} test the three internal differential-evolution design choices. On N-MNIST: AFDC's mean validation spike total is higher than AFDC, constant $F$ (AFDC lower on 14/30 seeds, raw $p=0.294$, Holm $p=0.883$, 30 nonzero pairs). AFDC's mean validation spike total is higher than AFDC, clip-only repair (AFDC lower on 13/30 seeds, raw $p=0.899$, Holm $p=1.000$, 26 nonzero pairs). AFDC's mean validation spike total is higher than AFDC, scalar crossover (AFDC lower on 16/30 seeds, raw $p=0.984$, Holm $p=1.000$, 30 nonzero pairs). On DVS128 Gesture: AFDC's mean validation spike total is higher than AFDC, constant $F$ (AFDC lower on 10/30 seeds, raw $p=0.111$, Holm $p=0.334$, 26 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, clip-only repair (AFDC lower on 17/30 seeds, raw $p=0.140$, Holm $p=0.334$, 28 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, scalar crossover (AFDC lower on 14/30 seeds, raw $p=0.292$, Holm $p=0.334$, 26 nonzero pairs). Across all 6 comparisons in the DE operator family, Holm-adjusted Wilcoxon tests show no statistically significant separation from full AFDC; within a low-dimensional ($D=4$) checkpoint-centered box over 620 evaluations, the empirical gains stem from the accuracy-floored dominance rule and joint $(\vartheta, \beta)$ parameterization rather than secondary boundary-repair or crossover-pairing variations.
+Figure~\ref{fig:ablation_ops} and the lower rows of Table~\ref{tab:ablation} test the three internal differential-evolution design choices. On N-MNIST: AFDC's mean validation spike total is higher than AFDC, constant $F$ (AFDC lower on 15/30 seeds, raw $p=0.285$, Holm $p=0.854$, 30 nonzero pairs). AFDC's mean validation spike total is higher than AFDC, clip-only repair (AFDC lower on 11/30 seeds, raw $p=0.502$, Holm $p=1.000$, 28 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, scalar crossover (AFDC lower on 18/30 seeds, raw $p=0.636$, Holm $p=1.000$, 30 nonzero pairs). On DVS128 Gesture: AFDC's mean validation spike total is higher than AFDC, constant $F$ (AFDC lower on 13/30 seeds, raw $p=0.210$, Holm $p=0.629$, 30 nonzero pairs). AFDC's mean validation spike total is higher than AFDC, clip-only repair (AFDC lower on 10/30 seeds, raw $p=0.461$, Holm $p=0.923$, 26 nonzero pairs). AFDC's mean validation spike total is lower than AFDC, scalar crossover (AFDC lower on 15/30 seeds, raw $p=0.918$, Holm $p=0.923$, 30 nonzero pairs). Across the 6 paired comparisons in the DE operator family, 0 reached Holm-adjusted significance ($p < 0.05$); within the 6-dimensional checkpoint-centered box over 620 evaluations, the primary empirical leverage comes from the accuracy-floored dominance rule and joint $(\vartheta, \beta)$ parameterization.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.49\linewidth]{../figures/p2_ablation_nmnist.pdf}\hfill
@@ -750,9 +808,9 @@ Figure~\ref{fig:ablation_ops} and the lower rows of Table~\ref{tab:ablation} tes
 \end{figure}
 
 \subsection{Limitations and Threats to Validity}\label{sec:limitations}
-\paragraph{Internal validity.} Selection enforces the accuracy floor strictly on the held-out 10\% validation split. While this holds sealed-test accuracy within 1.00 percentage point on 30 of 30 N-MNIST seeds, DVS128 Gesture contains only 110 validation recordings (52.73\% checkpoint accuracy, floor 57 correct samples), quantizing the $\delta = 0.01$ margin to a single validation recording and permitting validation-feasible solutions whose sealed-test accuracy drops from 54.92\% to 52.55\% (0 of 30 seeds within 1.00 percentage point). Additionally, binary frame binning discards sub-bin spike timing, the relative decoding box restricts extreme parameter excursions, convex anchor repair acts only when mutant coordinates leave $[0,1]$, and paired Wilcoxon $p$-values use the continuity- and tie-corrected normal approximation.
+\paragraph{Internal validity.} Selection enforces the accuracy floor strictly on the held-out 10\% validation split. While this holds sealed-test accuracy within 1.00 percentage point on 29 of 30 N-MNIST seeds, DVS128 Gesture contains only 110 validation recordings (70.91\% checkpoint accuracy, floor 77 correct samples), quantizing the $\delta = 0.01$ margin to a single validation recording and permitting validation-feasible solutions whose sealed-test accuracy moves from 64.02\% to 60.48\% (3 of 30 seeds within 1.00 percentage point). Additionally, frame binning discards sub-bin spike timing, the relative decoding box restricts extreme parameter excursions, convex anchor repair acts only when mutant coordinates leave $[0,1]$, and paired Wilcoxon $p$-values use the continuity- and tie-corrected normal approximation.
 
-\paragraph{External validity.} Both benchmarks use a compact two-layer fully connected LIF backbone ($D=4$) rather than deep spiking convolutional or residual architectures. On DVS128 Gesture, dense $8192 \to 40$ input currents saturate hidden firing and induce fit-to-validation overfitting in the starting checkpoint; consequently, derivative-free calibration primarily prunes readout spikes, and AFDC ties Constrained PSO and Local Gaussian rather than dominating them as it does on N-MNIST. Likewise, because dense input-to-hidden fan-out is fixed by the frozen input frames and weights, total synaptic operations change by 0.56\% even when spike-driven hidden-to-output synaptic operations fall by 18.84\% on N-MNIST; deeper multi-layer convolutional SNNs—where internal spike-driven layers dominate compute and $D=2L$ is higher-dimensional—and physical neuromorphic power measurements remain essential directions for future work.
+\paragraph{External validity.} Both benchmarks use a compact three-layer fully connected LIF backbone ($L=3, D=6$) rather than deep spiking convolutional or residual architectures. Spike-driven internal synaptic operations change by -26.53\% on N-MNIST and -24.69\% on DVS128 Gesture relative to the checkpoint. The input-to-hidden fan-out stays fixed by the frozen frames and weights, so the change in total synaptic operations is smaller than the change in internal spike-driven operations. Extending AFDC to deeper multi-layer convolutional SNNs—where internal spike-driven layers dominate compute and $D=2L$ is higher-dimensional—and measuring physical neuromorphic chip energy remain essential directions for future work.
 
 \begin{thebibliography}{35}
 \bibitem[3]{che2024}

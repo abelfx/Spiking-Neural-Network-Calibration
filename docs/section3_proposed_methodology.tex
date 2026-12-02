@@ -280,7 +280,7 @@ Symbol & Role & Value \\
 \midrule
 \(\delta\) & Preset accuracy drop & \(0.01\) \\
 Validation fraction & Share of the official training split held out as \(\Dval\) & \(0.10\) \\
-\(\eta_{\vartheta}\), \(\eta_{\beta}\) & Relative half-ranges & \(0.50\), \(0.20\) \\
+\(\eta_{\vartheta}\), \(\eta_{\beta}\) & Relative half-ranges & \(0.85\), \(0.45\) \\
 \(\vartheta_{\mathrm{lo}}\) & Smallest decoded threshold & \(10^{-3}\) \\
 \(\beta_{\mathrm{lo}}\), \(\beta_{\mathrm{hi}}\) & Decoded retention bounds & \(0.05\), \(0.99\) \\
 \(N\), \(T\) & Population size, generations & \(20\), \(30\) \\
@@ -393,21 +393,21 @@ y_{2}
 The repaired trial is \(y = (0.75,\ 0.25)\). Both coordinates are inside the box, as the convex combination requires.
 
 \paragraph{Step 7: decode the points that the arithmetic actually distinguishes.}
-Equation~\eqref{eq:decode-th} with \(\vartheta^{0} = 1.00\) and \(\eta_{\vartheta} = 0.50\) is \(\vartheta = 1 + 0.50\,(2z_{\vartheta}-1)\). Equation~\eqref{eq:decode-beta} with \(\beta^{0} = 0.80\) and \(\eta_{\beta} = 0.20\) is \(\beta = 0.80\,[1 + 0.20\,(2z_{\beta}-1)]\).
+Equation~\eqref{eq:decode-th} with \(\vartheta^{0} = 1.00\) and \(\eta_{\vartheta} = 0.85\) is \(\vartheta = 1 + 0.85\,(2z_{\vartheta}-1)\). Equation~\eqref{eq:decode-beta} with \(\beta^{0} = 0.80\) and \(\eta_{\beta} = 0.45\) is \(\beta = 0.80\,[1 + 0.45\,(2z_{\beta}-1)]\).
 \begin{center}
 \small
 \begin{tabular}{@{}lcccl@{}}
 \toprule
 Point & \(z\) & \(\vartheta\) & \(\beta\) & How it is used \\
 \midrule
-Checkpoint / best & \((0.50,\ 0.50)\) & \(1.00\) & \(0.800\) & Floor and anchor \\
-Parent & \((0.80,\ 0.30)\) & \(1.30\) & \(0.736\) & Kept if the trial loses \\
-Clipped corner & \((1.00,\ 0.00)\) & \(1.50\) & \(0.640\) & Not evaluated \\
-Repaired trial & \((0.75,\ 0.25)\) & \(1.25\) & \(0.720\) & Evaluated once \\
+Checkpoint / best & \((0.50,\ 0.50)\) & \(1.000\) & \(0.800\) & Floor and anchor \\
+Parent & \((0.80,\ 0.30)\) & \(1.510\) & \(0.656\) & Kept if the trial loses \\
+Clipped corner & \((1.00,\ 0.00)\) & \(1.850\) & \(0.440\) & Not evaluated \\
+Repaired trial & \((0.75,\ 0.25)\) & \(1.425\) & \(0.620\) & Evaluated once \\
 \bottomrule
 \end{tabular}
 \end{center}
-The corner is the high-threshold, low-retention setting. Repair moves the trial off that corner before the forward pass. The parent decode is \(1 + 0.50\cdot 0.60 = 1.30\) and \(0.80\cdot 0.92 = 0.736\). The trial decode is \(1 + 0.50\cdot 0.50 = 1.25\) and \(0.80\cdot 0.90 = 0.720\).
+The corner is the high-threshold, low-retention setting. Repair moves the trial off that corner before the forward pass. The parent decode is \(1 + 0.85\cdot 0.60 = 1.510\) and \(0.80\cdot 0.82 = 0.656\). The trial decode is \(1 + 0.85\cdot 0.50 = 1.425\) and \(0.80\cdot 0.775 = 0.620\).
 
 \paragraph{Step 8: stipulated forward pass and comparison.}
 Suppose the single evaluation of \(y\) returns \(S(y) = 190\) and \(A(y) = 0.860\). Then
