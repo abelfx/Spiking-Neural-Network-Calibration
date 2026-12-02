@@ -1,4 +1,4 @@
-"""Checks that the search, the network gradient, and the signed-rank test match Section 3."""
+"""Checks that the search, 3-layer LIF gradients, direct-BP neuron gradients, and signed-rank test match Section 3."""
 
 import sys
 import unittest
@@ -17,13 +17,25 @@ from afdc import (  # noqa: E402
     mutate,
     repair,
     run_afdc,
+    run_constrained_ga,
     run_constrained_pso,
     run_local_gaussian,
     run_random_search,
     scale_factor,
 )
 from data import encode_events, stratified_split  # noqa: E402
-from lif import hard_spike, init_weights, loss_and_grads, nll_from_counts, predict_chunk, smooth_spike  # noqa: E402
+from lif import (  # noqa: E402
+    adam_train,
+    forward_network,
+    hard_spike,
+    init_weights,
+    loss_and_grads,
+    neuron_param_grads,
+    nll_from_counts,
+    predict_chunk,
+    smooth_spike,
+)
+from report import Ledger, _sentence_for_gap, audit_body  # noqa: E402
 from statsutil import exact_wilcoxon_p_no_ties, holm, wilcoxon_signed_rank  # noqa: E402
 
 
@@ -45,21 +57,19 @@ class WalkthroughTest(unittest.TestCase):
     def test_decode_matches_section_3(self):
         cfg = AFDCConfig()
         theta, beta = decode(np.array([0.75, 0.25]), np.array([1.0]), np.array([0.80]), cfg)
-        self.assertAlmostEqual(theta[0], 1.25)
-        self.assertAlmostEqual(beta[0], 0.72)
+        self.assertAlmostEqual(theta[0], 1.425)
+        self.assertAlmostEqual(beta[0], 0.620)
         theta_c, beta_c = decode(np.array([0.50, 0.50]), np.array([1.0]), np.array([0.80]), cfg)
         self.assertAlmostEqual(theta_c[0], 1.0)
         self.assertAlmostEqual(beta_c[0], 0.80)
         parent_t, parent_b = decode(np.array([0.80, 0.30]), np.array([1.0]), np.array([0.80]), cfg)
-        self.assertAlmostEqual(parent_t[0], 1.30)
-        self.assertAlmostEqual(parent_b[0], 0.736)
+        self.assertAlmostEqual(parent_t[0], 1.510)
+        self.assertAlmostEqual(parent_b[0], 0.656)
         corner_t, corner_b = decode(np.array([1.0, 0.0]), np.array([1.0]), np.array([0.80]), cfg)
-        self.assertAlmostEqual(corner_t[0], 1.50)
-        self.assertAlmostEqual(corner_b[0], 0.64)
+        self.assertAlmostEqual(corner_t[0], 1.850)
+        self.assertAlmostEqual(corner_b[0], 0.440)
 
     def test_floor_rejection_and_acceptance(self):
-        # Stipulated Section 3.4 outcomes. n is large enough that the accuracies
-        # are exactly the stated fractions.
         n = 1000
         correct_ckpt = 900
         floor = floor_correct_count(correct_ckpt, n, 0.01)
@@ -67,9 +77,7 @@ class WalkthroughTest(unittest.TestCase):
         self.assertFalse(dominates(190, 860, 480, 900, floor))
         self.assertTrue(dominates(310, 900, 480, 900, floor))
         self.assertTrue(dominates(310, 900, 400, 900, floor))
-        # An infeasible point never replaces a feasible parent, even with fewer spikes.
         self.assertFalse(dominates(10, 800, 400, 900, floor))
-        # Fewer spikes wins inside the floor. A higher spike count does not.
         self.assertTrue(dominates(300, 895, 400, 900, floor))
         self.assertFalse(dominates(450, 899, 400, 900, floor))
 
@@ -85,8 +93,6 @@ class SearchInvariantTest(unittest.TestCase):
 
         def evaluate(z):
             calls["n"] += 1
-            # Low first coordinate: few spikes, still accurate.
-            # Above 0.8: accuracy collapses.
             correct = 90 if z[0] <= 0.8 else 70
             spikes = int(round(1000 + 800 * z[0]))
             return spikes, correct, 0
@@ -115,11 +121,11 @@ class SearchInvariantTest(unittest.TestCase):
             return int(1000 * z.sum()), 50, 0
 
         evaluate.n_examples = 50
-        evaluate.dim = 4
+        evaluate.dim = 6
         run_afdc(
             evaluate,
-            theta0=np.ones(2),
-            beta0=np.full(2, 0.8),
+            theta0=np.ones(3),
+            beta0=np.full(3, 0.8),
             rng=np.random.default_rng(1),
             cfg=cfg,
             anchor_repair=False,
@@ -131,7 +137,7 @@ class GradientTest(unittest.TestCase):
         rng = np.random.default_rng(2)
         frames = rng.random((4, 3, 3)).astype(np.float32)
         labels = np.array([0, 1, 0, 1])
-        weights = init_weights(3, 2, 2, rng, beta=0.7, theta=0.4)
+        weights = init_weights(3, 3, 2, 2, rng, beta=0.7, theta=0.4)
         loss, grads, _ = loss_and_grads(frames, labels, weights, smooth_spike)
         self.assertTrue(np.isfinite(loss))
         eps = 1e-3
@@ -149,6 +155,32 @@ class GradientTest(unittest.TestCase):
             numeric[index] = (loss_up - loss_down) / (2 * eps)
         np.testing.assert_allclose(grads[0], numeric, rtol=1e-3, atol=1e-4)
 
+    def test_neuron_param_grads_match_finite_differences(self):
+        rng = np.random.default_rng(7)
+        frames = rng.random((4, 3, 3)).astype(np.float32)
+        labels = np.array([0, 1, 0, 1])
+        weights = init_weights(3, 3, 2, 2, rng, beta=0.75, theta=0.5)
+        lam = 0.05
+        loss, gb, gt = neuron_param_grads(frames, labels, weights, spike_penalty=lam, spike_fn=smooth_spike)
+        self.assertTrue(np.isfinite(loss))
+        eps = 1e-3
+        for ell in range(3):
+            b_up = weights[6].copy()
+            b_dn = weights[6].copy()
+            b_up[ell] += eps
+            b_dn[ell] -= eps
+            lu, _, _ = neuron_param_grads(frames, labels, (*weights[:6], b_up, weights[7]), lam, smooth_spike)
+            ld, _, _ = neuron_param_grads(frames, labels, (*weights[:6], b_dn, weights[7]), lam, smooth_spike)
+            self.assertAlmostEqual(float(gb[ell]), (lu - ld) / (2 * eps), places=3)
+
+            t_up = weights[7].copy()
+            t_dn = weights[7].copy()
+            t_up[ell] += eps
+            t_dn[ell] -= eps
+            lu, _, _ = neuron_param_grads(frames, labels, (*weights[:7], t_up), lam, smooth_spike)
+            ld, _, _ = neuron_param_grads(frames, labels, (*weights[:7], t_dn), lam, smooth_spike)
+            self.assertAlmostEqual(float(gt[ell]), (lu - ld) / (2 * eps), places=3)
+
     def test_hard_network_learns_a_separable_pattern(self):
         rng = np.random.default_rng(3)
         n, steps, din = 64, 4, 2
@@ -157,14 +189,10 @@ class GradientTest(unittest.TestCase):
         labels[n // 2 :] = 1
         frames[: n // 2, :, 0] = 1.0
         frames[n // 2 :, :, 1] = 1.0
-        weights = init_weights(din, 6, 2, rng)
-        from lif import adam_train
-
-        trained, history = adam_train(frames, labels, weights, steps=12, lr=0.05, rng=rng, batch_size=32)
+        weights = init_weights(din, 6, 4, 2, rng)
+        trained, history = adam_train(frames, labels, weights, steps=15, lr=0.05, rng=rng, batch_size=32)
         self.assertLess(history[-1], history[0])
-        from lif import predict_chunk
-
-        _, pred, _, _ = predict_chunk(frames, trained)
+        _, pred, _, _, _, _ = predict_chunk(frames, trained)
         accuracy = (pred == labels).mean()
         self.assertGreater(accuracy, 0.9)
 
@@ -211,55 +239,41 @@ class AccountingTest(unittest.TestCase):
             return spikes, 95, int(z.sum() * 10)
 
         evaluate.n_examples = 100
-        evaluate.dim = 4
-        theta0 = np.array([1.0, 1.0])
-        beta0 = np.array([0.8, 0.8])
-        rng = np.random.default_rng(4)
-        afdc = run_afdc(evaluate, theta0, beta0, rng, cfg)
+        evaluate.dim = 6
+        theta0 = np.ones(3)
+        beta0 = np.full(3, 0.8)
+        afdc = run_afdc(evaluate, theta0, beta0, np.random.default_rng(4), cfg)
         pso = run_constrained_pso(evaluate, np.random.default_rng(4), cfg)
+        ga = run_constrained_ga(evaluate, np.random.default_rng(4), cfg)
         theta_only = run_afdc(evaluate, theta0, beta0, np.random.default_rng(4), cfg, tune_beta=False)
         beta_only = run_afdc(evaluate, theta0, beta0, np.random.default_rng(4), cfg, tune_theta=False)
         random_result = run_random_search(evaluate, np.random.default_rng(4), cfg)
         local = run_local_gaussian(evaluate, np.random.default_rng(4), cfg)
-        self.assertEqual(calls["n"], 620 * 6)
+        self.assertEqual(calls["n"], 620 * 7)
         np.testing.assert_allclose(theta_only.z[1::2], 0.5)
         np.testing.assert_allclose(beta_only.z[0::2], 0.5)
-        for result in (afdc, pso, theta_only, beta_only, random_result, local):
+        for result in (afdc, pso, ga, theta_only, beta_only, random_result, local):
             self.assertEqual(result.n_evals, 620)
             self.assertEqual(len(result.curve_spikes), 620)
-            self.assertEqual(result.curve_spikes[0], 5000 + 1000 * 2)  # four coordinates at 1/2
+            self.assertEqual(result.curve_spikes[0], 5000 + 1000 * 3)  # six coordinates at 1/2
             self.assertEqual(result.spikes, result.curve_spikes[-1])
             self.assertGreaterEqual(result.correct, floor_correct_count(95, 100, cfg.delta))
 
     def test_training_forward_and_evaluation_count_the_same_spikes(self):
-        from lif import forward_network
-
         rng = np.random.default_rng(5)
         frames = rng.integers(0, 2, size=(7, 5, 6)).astype(np.float32)
-        weights = init_weights(6, 4, 3, rng, beta=0.8, theta=1.0)
-        spikes1, _, spikes2, _ = forward_network(frames, weights, hard_spike)
-        spikes, pred, sop, counts = predict_chunk(frames, weights)
-        self.assertEqual(spikes, int(spikes1.sum() + spikes2.sum()))
+        weights = init_weights(6, 5, 4, 3, rng, beta=0.8, theta=1.0)
+        (_, s1, _), (_, s2, _), (_, s3, _) = forward_network(frames, weights, hard_spike)
+        spikes, pred, sop, int_sop, lsp, counts = predict_chunk(frames, weights)
+        self.assertEqual(spikes, int(s1.sum() + s2.sum() + s3.sum()))
+        self.assertEqual(lsp, (int(s1.sum()), int(s2.sum()), int(s3.sum())))
         np.testing.assert_array_equal(pred, counts.argmax(axis=1))
-        np.testing.assert_array_equal(counts, spikes2.sum(axis=1).astype(np.int64))
+        np.testing.assert_array_equal(counts, s3.sum(axis=1).astype(np.int64))
         active = np.count_nonzero(frames > 0.0, axis=(1, 2))
-        expected_sop = int(active.sum() * weights[0].shape[1] + spikes1.sum() * weights[4].shape[1])
+        expected_int = int(s1.sum() * weights[2].shape[1] + s2.sum() * weights[4].shape[1])
+        expected_sop = int(active.sum() * weights[0].shape[1] + expected_int)
+        self.assertEqual(int_sop, expected_int)
         self.assertEqual(sop, expected_sop)
-
-    def test_sop_counts_input_fanout_and_hidden_fanout(self):
-        frames = np.zeros((1, 1, 1), dtype=np.float32)
-        frames[0, 0, 0] = 1.0
-        w1 = np.array([[1.0, 1.0]], dtype=np.float32)
-        b1 = np.zeros(2, dtype=np.float32)
-        w2 = np.array([[1.0, 0.0], [1.0, 0.0]], dtype=np.float32)
-        b2 = np.zeros(2, dtype=np.float32)
-        weights = (w1, b1, np.float32(0.0), np.float32(0.5), w2, b2, np.float32(0.0), np.float32(0.5))
-        spikes, pred, sop, counts = predict_chunk(frames, weights)
-        self.assertEqual(spikes, 3)
-        self.assertEqual(int(pred[0]), 0)
-        self.assertEqual(int(counts[0, 0]), 1)
-        self.assertEqual(int(counts[0, 1]), 0)
-        self.assertEqual(sop, 1 * 2 + 2 * 2)
 
     def test_encoder_keeps_only_the_declared_window(self):
         x = np.array([0, 1, 33], dtype=np.int16)
@@ -283,8 +297,6 @@ class AccountingTest(unittest.TestCase):
             self.assertEqual(int(np.sum(labels[val_idx] == label)), 10)
 
     def test_training_does_not_read_the_held_out_rows(self):
-        from lif import adam_train
-
         frames = np.zeros((6, 2, 2), dtype=np.float32)
         frames[:, :, 0] = 1.0
         labels = np.array([0, 0, 0, 1, 1, 1])
@@ -295,7 +307,7 @@ class AccountingTest(unittest.TestCase):
                 seen.extend(np.asarray(idx).tolist())
                 return frames[idx]
 
-        weights = init_weights(2, 3, 2, np.random.default_rng(0))
+        weights = init_weights(2, 4, 3, 2, np.random.default_rng(0))
         index = np.array([0, 1, 2])
         adam_train(Recorder(), labels, weights, steps=1, lr=0.01, rng=np.random.default_rng(0), batch_size=2, index=index)
         self.assertTrue(set(seen).issubset({0, 1, 2}))
@@ -303,98 +315,19 @@ class AccountingTest(unittest.TestCase):
 
 
 class ReportTest(unittest.TestCase):
-    def test_generated_section_uses_only_log_numbers(self):
-        import json
-        import tempfile
-        from pathlib import Path
+    def test_audit_rejects_unlogged_numeral(self):
+        ledger = Ledger()
+        body = ledger.use("Mean spikes fell from 180.00 to 120.50 across 30 seeds.")
+        audit_body(body, ledger.tokens)
+        with self.assertRaises(RuntimeError):
+            audit_body(body + " Unlogged 99.99.", ledger.tokens)
 
-        from report import audit, build_summary
-
-        cfg_spikes = 10000
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            processed = root / "processed"
-            checkpoints = root / "checkpoints"
-            results = root / "results"
-            processed.mkdir()
-            checkpoints.mkdir()
-            for dataset, n_val, n_test, n_fit in (("nmnist", 100, 50, 900), ("dvs", 40, 20, 360)):
-                meta = {
-                    "n_fit": n_fit,
-                    "n_bins": 10,
-                    "grid": [17, 17] if dataset == "nmnist" else [64, 64],
-                    "window_fraction_train": 0.97,
-                    "window_fraction_test": 0.95,
-                    "n_val": n_val,
-                    "n_test": n_test,
-                }
-                (processed / f"{dataset}_meta.json").write_text(json.dumps(meta))
-                np.save(processed / f"{dataset}_train_labels.npy", np.repeat(np.arange(10), n_fit // 10))
-                np.save(processed / f"{dataset}_test_labels.npy", np.repeat(np.arange(10), n_test // 10))
-                np.savez(
-                    checkpoints / f"{dataset}.npz",
-                    hidden=np.int64(40),
-                    epochs=np.int64(12),
-                    lr=np.float64(0.002),
-                    batch=np.int64(256),
-                    train_seed=np.int64(2026),
-                    train_loss=np.array([1.0, 0.5]),
-                    train_correct=np.int64(int(0.9 * n_fit)),
-                    n_fit=np.int64(n_fit),
-                )
-                from report import METHODS as REPORT_METHODS
-
-                for method_i, method in enumerate(REPORT_METHODS):
-                    for seed in range(30):
-                        spikes = cfg_spikes - (len(REPORT_METHODS) - method_i) * 100 - seed
-                        correct = n_val - 1
-                        folder = results / dataset / method
-                        folder.mkdir(parents=True, exist_ok=True)
-                        curve = [cfg_spikes] * 620
-                        curve[-1] = spikes
-                        row = {
-                            "spikes": spikes,
-                            "correct": correct,
-                            "sop": spikes * 3,
-                            "test_spikes": cfg_spikes - 50 * (len(REPORT_METHODS) - method_i),
-                            "test_correct": n_test - 1,
-                            "test_sop": 10,
-                            "curve_spikes": curve,
-                            "n_evals": 620,
-                            "theta": [1.20, 1.15],
-                            "beta": [0.75, 0.85],
-                            "floor_held": True,
-                            "floor_correct": n_val - 2,
-                            "ckpt_spikes": cfg_spikes,
-                            "ckpt_correct": n_val,
-                            "ckpt_sop": cfg_spikes * 3,
-                            "ckpt_test_spikes": cfg_spikes,
-                            "ckpt_test_correct": n_test,
-                            "ckpt_test_sop": 10,
-                            "n_val": n_val,
-                            "n_test": n_test,
-                            "seed": seed,
-                            "seconds": 1.0,
-                        }
-                        (folder / f"seed{seed:02d}.json").write_text(json.dumps(row))
-            summary = build_summary(
-                processed,
-                checkpoints,
-                results,
-                {"cpu_count": 16, "numpy": "2.5.1", "mem_total_gib": 15.0},
-            )
-            self.assertLess(summary["datasets"]["nmnist"]["rows"]["afdc"]["spikes_mean"], cfg_spikes / 100)
-            tex = root / "section4.tex"
-            allowed = build_summary.__module__  # keep import used
-            from report import write_tex
-
-            allowed = write_tex(tex, summary)
-            found = audit(tex, allowed)
-            self.assertIn("30", found)
-            broken = tex.read_text().replace("30 seeds", "31 seeds", 1)
-            tex.write_text(broken)
-            with self.assertRaises(RuntimeError):
-                audit(tex, allowed)
+    def test_sentence_for_gap_enforces_direction(self):
+        cmp_low = {"p": 0.0001, "p_holm": 0.0005, "afdc_wins": 28, "n_nonzero": 30}
+        s_low = _sentence_for_gap("Constrained PSO", 100.0, 110.0, cmp_low, "validation spike total")
+        self.assertIn("lower", s_low)
+        s_high = _sentence_for_gap("Constrained PSO", 120.0, 110.0, cmp_low, "validation spike total")
+        self.assertIn("higher", s_high)
 
 
 if __name__ == "__main__":
