@@ -41,7 +41,9 @@ The full write-up is `docs/Proposed_Solution_and_Experimentation_Sections_3_4.pd
 ```
 src/                 AFDC, PSO, random, local search, LIF, stats, report writer
 tests/               20 unit tests, including the Section 3 numerical walkthrough
-checkpoints/         frozen N-MNIST and DVS128 checkpoints
+checkpoints/         frozen fully connected N-MNIST and DVS128 checkpoints
+models/              epoch-60 convolutional DVS checkpoint and its training log
+notebooks/           Kaggle notebook that calibrates that checkpoint
 results/             540 seed logs and summary.json
 figures/             convergence, boxplots, and ablations (pdf, svg, png)
 data/processed/      split indices, labels, and encoding metadata
@@ -49,6 +51,8 @@ run_section4.py      prepare | train | search | all
 write_section4.py    rebuild Section 4 from the logs
 docs/                Sections 3 and 4 (PDF, TeX, and the Overleaf zip)
 ```
+
+`notebooks/train_conv.ipynb` does not train. It loads `models/conv_dvs.pt` and runs the calibration search. The frame zip for that notebook is `data/dvs_processed_for_colab.zip`, which is not committed.
 
 ## Setup
 
