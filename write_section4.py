@@ -178,6 +178,11 @@ Kennedy, J., Eberhart, R.: Particle swarm optimization. In: Proc. IEEE Internati
 
 
 def main():
+    raise SystemExit(
+        "docs/section4_experiments.tex now reports the convolutional DVS128 Gesture "
+        "calibration. This generator still reads the fully connected logs in results/dvs "
+        "and would overwrite that section, so it does not run."
+    )
     summary = build_summary(
         ROOT / "data" / "processed",
         ROOT / "checkpoints",

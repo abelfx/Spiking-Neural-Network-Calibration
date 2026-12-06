@@ -4,14 +4,21 @@ __pycache__/
 .venv/
 venv/
 
-# LaTeX build files
+# LaTeX build files. The calibration log under results/ is a result, not a build file.
 *.aux
 *.log
+!results/conv_dvs/conv_dvs_search.log
 *.out
 *.toc
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# Local leftovers. Not part of the paper.
+docs/threshold_leak_improvement_research.md
+src/convlif.py
+tests/test_convlif.py
+train_conv_checkpoint.py
 
 # Official dataset archives and unpacked event trees (~6 GB).
 # Download them separately; see README.md.
