@@ -78,7 +78,7 @@ Keep the runner and its test in one commit. Do not recommit the N-MNIST logs.
 
 ## 6. Experiment chapter and submission files
 
-Use the saved runs to write which methods had lower spike counts, which differences were inconclusive, and whether the validation gains carried over to test data. Own the figures and the files that get submitted. The combined PDF, the root copy, and the Overleaf zip are one submission, not three papers.
+Use the saved runs to write which methods had lower spike counts, which differences were inconclusive, and whether the validation gains carried over to test data. Own the figures and the files that get submitted. The combined PDF and the Overleaf zip are one submission.
 
 Files:
 
@@ -88,7 +88,6 @@ Files:
 - `$R/docs/section4_experiments.pdf`
 - `$R/docs/Proposed_Solution_and_Experimentation_Sections_3_4.tex`
 - `$R/docs/Proposed_Solution_and_Experimentation_Sections_3_4.pdf`
-- `$R/paper_section_3_4.pdf` (same bytes as the combined PDF)
 - `$R/docs/Overleaf_Sections_3_4_Submission.zip`
 - `$R/docs/CONTRIBUTION_PLAN.md`
 

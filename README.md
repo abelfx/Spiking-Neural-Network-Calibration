@@ -38,7 +38,7 @@ Joint threshold-and-leak search beats threshold-only and leak-only calibration o
 
 On the same convolutional checkpoint, one additional DVS run keeps the AFDC update and adds probe seeding and midpoint retries inside the same 620 evaluations. Mean validation spike reduction is 11.37% at evaluation 48 and 21.67% at evaluation 620, against 9.14% and 20.89% for the logged AFDC curves. The full-budget paired test is p = 0.510, with 15 seeds lower and 15 higher. The validation floor held on all 30 seeds. That log is `results/conv_dvs/combined_afdc.json`.
 
-The full write-up is `docs/Proposed_Solution_and_Experimentation_Sections_3_4.pdf`. The same PDF is `paper_section_3_4.pdf`. `docs/Overleaf_Sections_3_4_Submission.zip` is the Overleaf upload. The public archive of the source, configuration, checkpoints, split indices, and saved logs is https://github.com/fevenissayas/ST-AI-2026-Group8-AFDC-SNN-Experiment.
+The full write-up is `docs/Proposed_Solution_and_Experimentation_Sections_3_4.pdf`. `docs/Overleaf_Sections_3_4_Submission.zip` is the Overleaf upload. The public archive of the source, configuration, checkpoints, split indices, and saved logs is https://github.com/fevenissayas/ST-AI-2026-Group8-AFDC-SNN-Experiment.
 
 ## Layout
 
