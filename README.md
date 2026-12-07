@@ -77,6 +77,28 @@ python3 -m unittest discover -s tests -v
 
 `write_section4.py` is stopped. It still reads the fully connected logs and would overwrite the convolutional DVS section, so it exits before writing. Section 4 in `docs/` is the current paper.
 
+## Run the independent-confirmation pilot
+
+The CPU pilot uses the existing AFDC optimizer and three-layer LIF evaluator with a synthetic checkpoint and grouped recordings. It needs only NumPy.
+
+```bash
+uv venv --python 3.12
+uv pip install numpy
+uv run --no-project python run_confirmation_pilot.py
+```
+
+Each search uses 32 groups and 60 evaluations. A frozen candidate and the checkpoint are paired on 2,048 independent synthetic groups, followed by an outer test of 256 groups. The confirmation rule uses a one-sided 95% empirical Bernstein bound on the mean paired accuracy drop, with equal weight per group. It requires an upper bound of at most one percentage point and lower confirmation spike counts. If either condition fails, it selects the checkpoint. Keep confirmation groups out of checkpoint training, checkpoint selection, and optimization. [Empirical Bernstein bound, Theorem 4](https://www.learningtheory.org/colt2009/papers/012.pdf#page=2)
+
+The pilot evaluates each selected setting on a known two-type population as well as the sampled outer test. Under the simulated shift, 20% of target groups contain weak signals absent from source search. The eight-seed run gave the following exact-population results. Spike savings include checkpoint fallbacks.
+
+| Shifted case | Runs exceeding a one-point drop | Mean spike savings |
+| --- | ---: | ---: |
+| Source search | 7/8 | 47.03% |
+| Source search with confirmation | 0/8 | 3.34% |
+| Target-grouped search with confirmation | 0/8 | 7.71% |
+
+In the unshifted control, confirmation accepted 8/8 source candidates, with a 46.21% mean spike reduction and zero population accuracy drop. These experiments illustrate the decision rule on controlled inputs. DVS128 performance requires actual event frames and participant IDs. [Pilot results](results/confirmation_pilot.json)
+
 ## Rerun the fully connected search
 
 Put the official archives in `data/` and leave the DVS128 archives compressed. The loader reads them from the tar.gz. Expected MD5 checksums are in `run_section4.py`:

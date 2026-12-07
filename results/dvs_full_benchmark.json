@@ -1,0 +1,3571 @@
+{
+  "status": "complete",
+  "protocol": {
+    "search_calls_per_profile": 24,
+    "seeds": [
+      0
+    ],
+    "methods": [
+      "layer_wise",
+      "pso",
+      "plain_de",
+      "afdc",
+      "local",
+      "ga",
+      "random"
+    ],
+    "variants": [
+      "shared",
+      "routed"
+    ],
+    "search_example_passes_per_variant": 2640,
+    "search_call_count_shared": 24,
+    "search_call_count_two_profiles": 48,
+    "development_clips": 110,
+    "development_people": [
+      "user01",
+      "user02",
+      "user03",
+      "user04",
+      "user05",
+      "user06",
+      "user07",
+      "user08",
+      "user09",
+      "user10",
+      "user11",
+      "user12",
+      "user13",
+      "user14",
+      "user15",
+      "user16",
+      "user17",
+      "user18",
+      "user19",
+      "user20",
+      "user21",
+      "user22",
+      "user23"
+    ],
+    "test_clips": 264,
+    "test_people": [
+      "user24",
+      "user25",
+      "user26",
+      "user27",
+      "user28",
+      "user29"
+    ],
+    "test_floor_margin": 0.01,
+    "test_correct_floor": 186,
+    "router_overhead_in_spike_metric": false,
+    "gate": {
+      "feature": "number of active pooled pixels in the first three frames",
+      "cutoff": 8828.0,
+      "direction": "low",
+      "anchor_run": 11,
+      "dev_anchor_delta_high": [
+        10,
+        -6960646
+      ],
+      "dev_anchor_delta_low": [
+        3,
+        -7517480
+      ],
+      "dev_fast_count": 55,
+      "test_fast_count": 115
+    }
+  },
+  "reconstruction": {
+    "source": "/Users/apple/projects/class/snn/DVS  Gesture dataset.zip",
+    "official_trials": {
+      "train": [
+        "user01_fluorescent",
+        "user01_fluorescent_led",
+        "user01_lab",
+        "user01_led",
+        "user01_natural",
+        "user02_fluorescent",
+        "user02_fluorescent_led",
+        "user02_lab",
+        "user02_led",
+        "user02_natural",
+        "user03_fluorescent",
+        "user03_fluorescent_led",
+        "user03_led",
+        "user03_natural",
+        "user04_fluorescent",
+        "user04_fluorescent_led",
+        "user04_led",
+        "user04_natural",
+        "user05_fluorescent",
+        "user05_fluorescent_led",
+        "user05_lab",
+        "user05_led",
+        "user05_natural",
+        "user06_fluorescent",
+        "user06_fluorescent_led",
+        "user06_lab",
+        "user06_led",
+        "user06_natural",
+        "user07_fluorescent",
+        "user07_fluorescent_led",
+        "user07_lab",
+        "user07_led",
+        "user08_fluorescent",
+        "user08_fluorescent_led",
+        "user08_lab",
+        "user08_led",
+        "user09_fluorescent",
+        "user09_fluorescent_led",
+        "user09_lab",
+        "user09_led",
+        "user09_natural",
+        "user10_fluorescent",
+        "user10_fluorescent_led",
+        "user10_lab",
+        "user10_led",
+        "user11_fluorescent",
+        "user11_fluorescent_led",
+        "user11_natural",
+        "user12_fluorescent_led",
+        "user12_led",
+        "user13_fluorescent",
+        "user13_fluorescent_led",
+        "user13_lab",
+        "user13_led",
+        "user13_natural",
+        "user14_fluorescent",
+        "user14_fluorescent_led",
+        "user14_led",
+        "user14_natural",
+        "user15_fluorescent",
+        "user15_fluorescent_led",
+        "user15_lab",
+        "user15_led",
+        "user15_natural",
+        "user16_fluorescent",
+        "user16_lab",
+        "user16_led",
+        "user16_natural",
+        "user17_fluorescent",
+        "user17_fluorescent_led",
+        "user17_lab",
+        "user17_led",
+        "user17_natural",
+        "user18_fluorescent",
+        "user18_fluorescent_led",
+        "user18_lab",
+        "user18_led",
+        "user19_fluorescent",
+        "user19_fluorescent_led",
+        "user19_lab",
+        "user19_led",
+        "user19_natural",
+        "user20_fluorescent",
+        "user20_fluorescent_led",
+        "user20_led",
+        "user21_fluorescent",
+        "user21_fluorescent_led",
+        "user21_lab",
+        "user21_natural",
+        "user22_fluorescent",
+        "user22_fluorescent_led",
+        "user22_lab",
+        "user22_led",
+        "user22_natural",
+        "user23_fluorescent",
+        "user23_fluorescent_led",
+        "user23_lab",
+        "user23_led"
+      ],
+      "test": [
+        "user24_fluorescent",
+        "user24_fluorescent_led",
+        "user24_led",
+        "user25_fluorescent",
+        "user25_led",
+        "user26_fluorescent",
+        "user26_fluorescent_led",
+        "user26_lab",
+        "user26_led",
+        "user26_natural",
+        "user27_fluorescent",
+        "user27_fluorescent_led",
+        "user27_led",
+        "user27_natural",
+        "user28_fluorescent",
+        "user28_fluorescent_led",
+        "user28_lab",
+        "user28_led",
+        "user28_natural",
+        "user29_fluorescent",
+        "user29_fluorescent_led",
+        "user29_lab",
+        "user29_led",
+        "user29_natural"
+      ]
+    },
+    "frame_encoding": {
+      "spatial_pool": 2,
+      "bins": 10,
+      "bin_width_ms": 600,
+      "each repeated label": "last interval"
+    },
+    "diagnostics": [
+      "user10_fluorescent repeated class 8 kept last interval",
+      "user10_fluorescent_led repeated class 8 kept last interval",
+      "user10_lab repeated class 8 kept last interval",
+      "user10_led repeated class 8 kept last interval",
+      "user11_fluorescent repeated class 8 kept last interval",
+      "user11_fluorescent_led repeated class 8 kept last interval",
+      "user11_natural repeated class 8 kept last interval",
+      "user12_fluorescent_led repeated class 7 kept last interval",
+      "user12_fluorescent_led repeated class 8 kept last interval",
+      "user12_led repeated class 8 kept last interval",
+      "user13_fluorescent repeated class 8 kept last interval",
+      "user13_fluorescent_led repeated class 8 kept last interval",
+      "user13_lab repeated class 8 kept last interval",
+      "user13_led repeated class 8 kept last interval",
+      "user13_natural repeated class 8 kept last interval",
+      "user14_fluorescent repeated class 8 kept last interval",
+      "user14_fluorescent_led repeated class 8 kept last interval",
+      "user14_led repeated class 8 kept last interval",
+      "user14_natural repeated class 8 kept last interval",
+      "user15_fluorescent repeated class 8 kept last interval",
+      "user15_fluorescent_led repeated class 8 kept last interval",
+      "user15_lab repeated class 8 kept last interval",
+      "user15_led repeated class 8 kept last interval",
+      "user15_natural repeated class 8 kept last interval",
+      "user16_fluorescent repeated class 8 kept last interval",
+      "user16_lab repeated class 8 kept last interval",
+      "user16_led repeated class 8 kept last interval",
+      "user16_natural repeated class 8 kept last interval",
+      "user17_fluorescent repeated class 8 kept last interval",
+      "user17_fluorescent_led repeated class 8 kept last interval",
+      "user17_lab repeated class 8 kept last interval",
+      "user17_led repeated class 8 kept last interval",
+      "user17_natural repeated class 8 kept last interval",
+      "user18_fluorescent repeated class 8 kept last interval",
+      "user18_fluorescent_led repeated class 8 kept last interval",
+      "user18_lab repeated class 8 kept last interval",
+      "user18_led repeated class 8 kept last interval",
+      "user19_fluorescent repeated class 8 kept last interval",
+      "user19_fluorescent_led repeated class 8 kept last interval",
+      "user19_lab repeated class 8 kept last interval",
+      "user19_led repeated class 8 kept last interval",
+      "user19_natural repeated class 8 kept last interval",
+      "user01_lab repeated class 8 kept last interval",
+      "user01_led repeated class 8 kept last interval",
+      "user01_natural repeated class 8 kept last interval",
+      "user02_fluorescent repeated class 8 kept last interval",
+      "user20_fluorescent repeated class 8 kept last interval",
+      "user20_fluorescent_led repeated class 8 kept last interval",
+      "user20_led repeated class 8 kept last interval",
+      "user21_fluorescent repeated class 8 kept last interval",
+      "user21_fluorescent_led repeated class 8 kept last interval",
+      "user21_lab repeated class 8 kept last interval",
+      "user21_natural repeated class 8 kept last interval",
+      "user22_fluorescent repeated class 8 kept last interval",
+      "user22_fluorescent_led repeated class 8 kept last interval",
+      "user22_lab repeated class 8 kept last interval",
+      "user22_led repeated class 8 kept last interval",
+      "user22_natural repeated class 8 kept last interval",
+      "user23_fluorescent repeated class 8 kept last interval",
+      "user23_fluorescent_led repeated class 8 kept last interval",
+      "user23_lab repeated class 8 kept last interval",
+      "user23_led repeated class 8 kept last interval",
+      "user24_fluorescent repeated class 8 kept last interval",
+      "user24_fluorescent_led repeated class 8 kept last interval",
+      "user24_led repeated class 8 kept last interval",
+      "user25_fluorescent repeated class 8 kept last interval",
+      "user25_led repeated class 8 kept last interval",
+      "user26_fluorescent repeated class 8 kept last interval",
+      "user26_fluorescent_led repeated class 8 kept last interval",
+      "user26_lab repeated class 8 kept last interval",
+      "user26_led repeated class 8 kept last interval",
+      "user26_natural repeated class 8 kept last interval",
+      "user27_fluorescent repeated class 8 kept last interval",
+      "user27_fluorescent_led repeated class 8 kept last interval",
+      "user27_led repeated class 8 kept last interval",
+      "user27_natural repeated class 8 kept last interval",
+      "user28_fluorescent repeated class 8 kept last interval",
+      "user28_fluorescent_led repeated class 8 kept last interval",
+      "user28_lab repeated class 8 kept last interval",
+      "user28_led repeated class 8 kept last interval",
+      "user28_natural repeated class 8 kept last interval",
+      "user29_fluorescent repeated class 8 kept last interval",
+      "user29_fluorescent_led repeated class 8 kept last interval",
+      "user29_lab repeated class 8 kept last interval",
+      "user29_led repeated class 8 kept last interval",
+      "user29_natural repeated class 8 kept last interval",
+      "user02_fluorescent_led repeated class 8 kept last interval",
+      "user02_lab repeated class 8 kept last interval",
+      "user02_led repeated class 8 kept last interval",
+      "user02_natural repeated class 8 kept last interval",
+      "user03_fluorescent repeated class 8 kept last interval",
+      "user03_fluorescent_led repeated class 8 kept last interval",
+      "user03_led repeated class 8 kept last interval",
+      "user03_natural repeated class 8 kept last interval",
+      "user04_fluorescent repeated class 8 kept last interval",
+      "user04_fluorescent_led repeated class 8 kept last interval",
+      "user04_led repeated class 8 kept last interval",
+      "user04_natural repeated class 8 kept last interval",
+      "user05_fluorescent repeated class 8 kept last interval",
+      "user05_fluorescent_led repeated class 8 kept last interval",
+      "user05_lab repeated class 8 kept last interval",
+      "user05_led repeated class 8 kept last interval",
+      "user05_natural repeated class 8 kept last interval",
+      "user06_fluorescent repeated class 8 kept last interval",
+      "user06_fluorescent_led repeated class 8 kept last interval",
+      "user06_lab repeated class 8 kept last interval",
+      "user06_led repeated class 8 kept last interval",
+      "user01_fluorescent repeated class 8 kept last interval",
+      "user01_fluorescent_led repeated class 8 kept last interval",
+      "user06_natural repeated class 8 kept last interval",
+      "user07_fluorescent repeated class 8 kept last interval",
+      "user07_fluorescent_led repeated class 8 kept last interval",
+      "user07_lab repeated class 8 kept last interval",
+      "user07_led repeated class 8 kept last interval",
+      "user08_fluorescent repeated class 8 kept last interval",
+      "user08_fluorescent_led repeated class 8 kept last interval",
+      "user08_lab repeated class 8 kept last interval",
+      "user09_fluorescent repeated class 8 kept last interval",
+      "user09_fluorescent_led repeated class 8 kept last interval",
+      "user09_lab repeated class 8 kept last interval",
+      "user09_led repeated class 8 kept last interval",
+      "user09_natural repeated class 8 kept last interval",
+      "user08_led has 0 invalid addresses and 1 backward timestamp jumps",
+      "user08_led repeated class 8 kept last interval"
+    ]
+  },
+  "development_manifest": [
+    {
+      "trial": "user01_lab",
+      "person": "user01",
+      "class": 1
+    },
+    {
+      "trial": "user01_led",
+      "person": "user01",
+      "class": 2
+    },
+    {
+      "trial": "user01_led",
+      "person": "user01",
+      "class": 3
+    },
+    {
+      "trial": "user01_led",
+      "person": "user01",
+      "class": 4
+    },
+    {
+      "trial": "user01_led",
+      "person": "user01",
+      "class": 9
+    },
+    {
+      "trial": "user01_natural",
+      "person": "user01",
+      "class": 1
+    },
+    {
+      "trial": "user01_natural",
+      "person": "user01",
+      "class": 4
+    },
+    {
+      "trial": "user01_natural",
+      "person": "user01",
+      "class": 5
+    },
+    {
+      "trial": "user02_lab",
+      "person": "user02",
+      "class": 3
+    },
+    {
+      "trial": "user02_lab",
+      "person": "user02",
+      "class": 5
+    },
+    {
+      "trial": "user02_lab",
+      "person": "user02",
+      "class": 7
+    },
+    {
+      "trial": "user02_led",
+      "person": "user02",
+      "class": 4
+    },
+    {
+      "trial": "user03_fluorescent",
+      "person": "user03",
+      "class": 6
+    },
+    {
+      "trial": "user03_fluorescent_led",
+      "person": "user03",
+      "class": 0
+    },
+    {
+      "trial": "user03_fluorescent_led",
+      "person": "user03",
+      "class": 2
+    },
+    {
+      "trial": "user03_natural",
+      "person": "user03",
+      "class": 0
+    },
+    {
+      "trial": "user03_natural",
+      "person": "user03",
+      "class": 4
+    },
+    {
+      "trial": "user03_natural",
+      "person": "user03",
+      "class": 8
+    },
+    {
+      "trial": "user04_fluorescent",
+      "person": "user04",
+      "class": 6
+    },
+    {
+      "trial": "user04_fluorescent_led",
+      "person": "user04",
+      "class": 6
+    },
+    {
+      "trial": "user04_led",
+      "person": "user04",
+      "class": 1
+    },
+    {
+      "trial": "user04_led",
+      "person": "user04",
+      "class": 10
+    },
+    {
+      "trial": "user04_natural",
+      "person": "user04",
+      "class": 0
+    },
+    {
+      "trial": "user04_natural",
+      "person": "user04",
+      "class": 5
+    },
+    {
+      "trial": "user04_natural",
+      "person": "user04",
+      "class": 9
+    },
+    {
+      "trial": "user05_fluorescent",
+      "person": "user05",
+      "class": 0
+    },
+    {
+      "trial": "user05_fluorescent",
+      "person": "user05",
+      "class": 3
+    },
+    {
+      "trial": "user05_fluorescent",
+      "person": "user05",
+      "class": 10
+    },
+    {
+      "trial": "user05_fluorescent_led",
+      "person": "user05",
+      "class": 2
+    },
+    {
+      "trial": "user05_lab",
+      "person": "user05",
+      "class": 9
+    },
+    {
+      "trial": "user06_fluorescent",
+      "person": "user06",
+      "class": 5
+    },
+    {
+      "trial": "user06_fluorescent",
+      "person": "user06",
+      "class": 9
+    },
+    {
+      "trial": "user06_fluorescent_led",
+      "person": "user06",
+      "class": 5
+    },
+    {
+      "trial": "user06_fluorescent_led",
+      "person": "user06",
+      "class": 7
+    },
+    {
+      "trial": "user06_lab",
+      "person": "user06",
+      "class": 2
+    },
+    {
+      "trial": "user06_natural",
+      "person": "user06",
+      "class": 9
+    },
+    {
+      "trial": "user07_fluorescent_led",
+      "person": "user07",
+      "class": 4
+    },
+    {
+      "trial": "user08_fluorescent",
+      "person": "user08",
+      "class": 0
+    },
+    {
+      "trial": "user08_fluorescent",
+      "person": "user08",
+      "class": 8
+    },
+    {
+      "trial": "user08_fluorescent_led",
+      "person": "user08",
+      "class": 2
+    },
+    {
+      "trial": "user08_fluorescent_led",
+      "person": "user08",
+      "class": 7
+    },
+    {
+      "trial": "user08_led",
+      "person": "user08",
+      "class": 3
+    },
+    {
+      "trial": "user08_led",
+      "person": "user08",
+      "class": 8
+    },
+    {
+      "trial": "user08_led",
+      "person": "user08",
+      "class": 10
+    },
+    {
+      "trial": "user09_fluorescent",
+      "person": "user09",
+      "class": 1
+    },
+    {
+      "trial": "user09_fluorescent_led",
+      "person": "user09",
+      "class": 8
+    },
+    {
+      "trial": "user09_lab",
+      "person": "user09",
+      "class": 10
+    },
+    {
+      "trial": "user09_led",
+      "person": "user09",
+      "class": 7
+    },
+    {
+      "trial": "user10_fluorescent",
+      "person": "user10",
+      "class": 7
+    },
+    {
+      "trial": "user10_fluorescent_led",
+      "person": "user10",
+      "class": 8
+    },
+    {
+      "trial": "user10_lab",
+      "person": "user10",
+      "class": 6
+    },
+    {
+      "trial": "user10_led",
+      "person": "user10",
+      "class": 2
+    },
+    {
+      "trial": "user11_fluorescent",
+      "person": "user11",
+      "class": 2
+    },
+    {
+      "trial": "user11_fluorescent",
+      "person": "user11",
+      "class": 4
+    },
+    {
+      "trial": "user11_fluorescent",
+      "person": "user11",
+      "class": 10
+    },
+    {
+      "trial": "user11_fluorescent_led",
+      "person": "user11",
+      "class": 8
+    },
+    {
+      "trial": "user11_natural",
+      "person": "user11",
+      "class": 7
+    },
+    {
+      "trial": "user12_fluorescent_led",
+      "person": "user12",
+      "class": 1
+    },
+    {
+      "trial": "user12_fluorescent_led",
+      "person": "user12",
+      "class": 2
+    },
+    {
+      "trial": "user12_led",
+      "person": "user12",
+      "class": 3
+    },
+    {
+      "trial": "user13_fluorescent",
+      "person": "user13",
+      "class": 1
+    },
+    {
+      "trial": "user13_fluorescent_led",
+      "person": "user13",
+      "class": 9
+    },
+    {
+      "trial": "user13_lab",
+      "person": "user13",
+      "class": 8
+    },
+    {
+      "trial": "user13_led",
+      "person": "user13",
+      "class": 10
+    },
+    {
+      "trial": "user13_natural",
+      "person": "user13",
+      "class": 9
+    },
+    {
+      "trial": "user14_fluorescent",
+      "person": "user14",
+      "class": 1
+    },
+    {
+      "trial": "user14_fluorescent",
+      "person": "user14",
+      "class": 4
+    },
+    {
+      "trial": "user14_fluorescent_led",
+      "person": "user14",
+      "class": 0
+    },
+    {
+      "trial": "user14_led",
+      "person": "user14",
+      "class": 7
+    },
+    {
+      "trial": "user14_natural",
+      "person": "user14",
+      "class": 8
+    },
+    {
+      "trial": "user15_fluorescent_led",
+      "person": "user15",
+      "class": 4
+    },
+    {
+      "trial": "user15_led",
+      "person": "user15",
+      "class": 5
+    },
+    {
+      "trial": "user15_led",
+      "person": "user15",
+      "class": 6
+    },
+    {
+      "trial": "user15_natural",
+      "person": "user15",
+      "class": 0
+    },
+    {
+      "trial": "user16_led",
+      "person": "user16",
+      "class": 5
+    },
+    {
+      "trial": "user17_fluorescent",
+      "person": "user17",
+      "class": 1
+    },
+    {
+      "trial": "user17_fluorescent",
+      "person": "user17",
+      "class": 7
+    },
+    {
+      "trial": "user17_fluorescent",
+      "person": "user17",
+      "class": 10
+    },
+    {
+      "trial": "user17_lab",
+      "person": "user17",
+      "class": 5
+    },
+    {
+      "trial": "user17_natural",
+      "person": "user17",
+      "class": 3
+    },
+    {
+      "trial": "user17_natural",
+      "person": "user17",
+      "class": 6
+    },
+    {
+      "trial": "user18_lab",
+      "person": "user18",
+      "class": 3
+    },
+    {
+      "trial": "user18_lab",
+      "person": "user18",
+      "class": 6
+    },
+    {
+      "trial": "user18_led",
+      "person": "user18",
+      "class": 1
+    },
+    {
+      "trial": "user18_led",
+      "person": "user18",
+      "class": 4
+    },
+    {
+      "trial": "user19_fluorescent",
+      "person": "user19",
+      "class": 5
+    },
+    {
+      "trial": "user19_fluorescent_led",
+      "person": "user19",
+      "class": 3
+    },
+    {
+      "trial": "user19_fluorescent_led",
+      "person": "user19",
+      "class": 9
+    },
+    {
+      "trial": "user19_lab",
+      "person": "user19",
+      "class": 7
+    },
+    {
+      "trial": "user19_lab",
+      "person": "user19",
+      "class": 10
+    },
+    {
+      "trial": "user19_led",
+      "person": "user19",
+      "class": 8
+    },
+    {
+      "trial": "user19_natural",
+      "person": "user19",
+      "class": 7
+    },
+    {
+      "trial": "user20_fluorescent",
+      "person": "user20",
+      "class": 4
+    },
+    {
+      "trial": "user20_fluorescent",
+      "person": "user20",
+      "class": 6
+    },
+    {
+      "trial": "user20_led",
+      "person": "user20",
+      "class": 0
+    },
+    {
+      "trial": "user20_led",
+      "person": "user20",
+      "class": 6
+    },
+    {
+      "trial": "user21_fluorescent",
+      "person": "user21",
+      "class": 3
+    },
+    {
+      "trial": "user21_lab",
+      "person": "user21",
+      "class": 2
+    },
+    {
+      "trial": "user21_lab",
+      "person": "user21",
+      "class": 9
+    },
+    {
+      "trial": "user21_natural",
+      "person": "user21",
+      "class": 6
+    },
+    {
+      "trial": "user21_natural",
+      "person": "user21",
+      "class": 10
+    },
+    {
+      "trial": "user22_lab",
+      "person": "user22",
+      "class": 0
+    },
+    {
+      "trial": "user22_lab",
+      "person": "user22",
+      "class": 2
+    },
+    {
+      "trial": "user23_fluorescent",
+      "person": "user23",
+      "class": 1
+    },
+    {
+      "trial": "user23_fluorescent_led",
+      "person": "user23",
+      "class": 0
+    },
+    {
+      "trial": "user23_fluorescent_led",
+      "person": "user23",
+      "class": 3
+    },
+    {
+      "trial": "user23_fluorescent_led",
+      "person": "user23",
+      "class": 5
+    },
+    {
+      "trial": "user23_fluorescent_led",
+      "person": "user23",
+      "class": 9
+    },
+    {
+      "trial": "user23_led",
+      "person": "user23",
+      "class": 8
+    },
+    {
+      "trial": "user23_led",
+      "person": "user23",
+      "class": 10
+    }
+  ],
+  "test_manifest": [
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 0
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 1
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 2
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 3
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 4
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 5
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 6
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 7
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 8
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 9
+    },
+    {
+      "trial": "user24_fluorescent",
+      "person": "user24",
+      "class": 10
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 0
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 1
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 2
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 3
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 4
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 5
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 6
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 7
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 8
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 9
+    },
+    {
+      "trial": "user24_fluorescent_led",
+      "person": "user24",
+      "class": 10
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 0
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 1
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 2
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 3
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 4
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 5
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 6
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 7
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 8
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 9
+    },
+    {
+      "trial": "user24_led",
+      "person": "user24",
+      "class": 10
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 0
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 1
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 2
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 3
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 4
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 5
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 6
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 7
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 8
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 9
+    },
+    {
+      "trial": "user25_fluorescent",
+      "person": "user25",
+      "class": 10
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 0
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 1
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 2
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 3
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 4
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 5
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 6
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 7
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 8
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 9
+    },
+    {
+      "trial": "user25_led",
+      "person": "user25",
+      "class": 10
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 0
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 1
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 2
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 3
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 4
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 5
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 6
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 7
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 8
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 9
+    },
+    {
+      "trial": "user26_fluorescent",
+      "person": "user26",
+      "class": 10
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 0
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 1
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 2
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 3
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 4
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 5
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 6
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 7
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 8
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 9
+    },
+    {
+      "trial": "user26_fluorescent_led",
+      "person": "user26",
+      "class": 10
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 0
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 1
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 2
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 3
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 4
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 5
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 6
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 7
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 8
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 9
+    },
+    {
+      "trial": "user26_lab",
+      "person": "user26",
+      "class": 10
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 0
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 1
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 2
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 3
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 4
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 5
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 6
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 7
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 8
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 9
+    },
+    {
+      "trial": "user26_led",
+      "person": "user26",
+      "class": 10
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 0
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 1
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 2
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 3
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 4
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 5
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 6
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 7
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 8
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 9
+    },
+    {
+      "trial": "user26_natural",
+      "person": "user26",
+      "class": 10
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 0
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 1
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 2
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 3
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 4
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 5
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 6
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 7
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 8
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 9
+    },
+    {
+      "trial": "user27_fluorescent",
+      "person": "user27",
+      "class": 10
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 0
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 1
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 2
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 3
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 4
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 5
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 6
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 7
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 8
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 9
+    },
+    {
+      "trial": "user27_fluorescent_led",
+      "person": "user27",
+      "class": 10
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 0
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 1
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 2
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 3
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 4
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 5
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 6
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 7
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 8
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 9
+    },
+    {
+      "trial": "user27_led",
+      "person": "user27",
+      "class": 10
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 0
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 1
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 2
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 3
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 4
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 5
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 6
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 7
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 8
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 9
+    },
+    {
+      "trial": "user27_natural",
+      "person": "user27",
+      "class": 10
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 0
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 1
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 2
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 3
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 4
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 5
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 6
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 7
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 8
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 9
+    },
+    {
+      "trial": "user28_fluorescent",
+      "person": "user28",
+      "class": 10
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 0
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 1
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 2
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 3
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 4
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 5
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 6
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 7
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 8
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 9
+    },
+    {
+      "trial": "user28_fluorescent_led",
+      "person": "user28",
+      "class": 10
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 0
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 1
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 2
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 3
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 4
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 5
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 6
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 7
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 8
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 9
+    },
+    {
+      "trial": "user28_lab",
+      "person": "user28",
+      "class": 10
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 0
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 1
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 2
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 3
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 4
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 5
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 6
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 7
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 8
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 9
+    },
+    {
+      "trial": "user28_led",
+      "person": "user28",
+      "class": 10
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 0
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 1
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 2
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 3
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 4
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 5
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 6
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 7
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 8
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 9
+    },
+    {
+      "trial": "user28_natural",
+      "person": "user28",
+      "class": 10
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 0
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 1
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 2
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 3
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 4
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 5
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 6
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 7
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 8
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 9
+    },
+    {
+      "trial": "user29_fluorescent",
+      "person": "user29",
+      "class": 10
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 0
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 1
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 2
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 3
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 4
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 5
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 6
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 7
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 8
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 9
+    },
+    {
+      "trial": "user29_fluorescent_led",
+      "person": "user29",
+      "class": 10
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 0
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 1
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 2
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 3
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 4
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 5
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 6
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 7
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 8
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 9
+    },
+    {
+      "trial": "user29_lab",
+      "person": "user29",
+      "class": 10
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 0
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 1
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 2
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 3
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 4
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 5
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 6
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 7
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 8
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 9
+    },
+    {
+      "trial": "user29_led",
+      "person": "user29",
+      "class": 10
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 0
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 1
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 2
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 3
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 4
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 5
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 6
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 7
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 8
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 9
+    },
+    {
+      "trial": "user29_natural",
+      "person": "user29",
+      "class": 10
+    }
+  ],
+  "checkpoint": {
+    "development_correct": 102,
+    "development_spikes_per_clip": 525643.4181818182,
+    "test_correct": 188,
+    "test_spikes_per_clip": 527258.6098484849
+  },
+  "archived_original_benchmark": {
+    "protocol": {
+      "delta": 0.01,
+      "eta_theta": 0.85,
+      "eta_beta": 0.45,
+      "n_agents": 20,
+      "n_generations": 30,
+      "budget": 620,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "methods": [
+        "afdc",
+        "pso",
+        "local",
+        "theta_only",
+        "beta_only",
+        "ga",
+        "random"
+      ],
+      "eval_batch": 64,
+      "steps": 10
+    },
+    "checkpoint": {
+      "path": "/kaggle/input/datasets/abeltesfa/spiking-nn/conv_dvs.pt",
+      "best_epoch": 60,
+      "neuron_counts": [
+        262144,
+        65536,
+        16384,
+        4096,
+        256,
+        11
+      ],
+      "neuron_total": 348427,
+      "fit_correct": 967,
+      "fit_n": 967,
+      "fit_spikes": 472128949,
+      "fit_spikes_per_sample": 488240.898655636,
+      "fit_rate": 0.14012717115942105,
+      "val_correct": 98,
+      "val_n": 110,
+      "val_spikes": 54214114,
+      "val_spikes_per_sample": 492855.58181818185,
+      "val_rate": 0.14145160444459867,
+      "floor_correct": 97,
+      "test_correct": 205,
+      "test_n": 264,
+      "test_spikes": 130820154,
+      "test_spikes_per_sample": 495530.88636363635,
+      "test_acc": 0.7765151515151515,
+      "test_rate": 0.14221942799026377,
+      "theta": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "beta": [
+        0.7283386588096619,
+        0.7854015827178955,
+        0.7822067141532898,
+        0.7444215416908264,
+        0.8324887752532959,
+        0.8670963048934937
+      ]
+    },
+    "summary": [
+      {
+        "method": "afdc",
+        "runs": 30,
+        "mean_test_accuracy": 0.7642676767676768,
+        "mean_test_spike_savings": 0.20392946665796863,
+        "test_passes_at_one_point": 16
+      },
+      {
+        "method": "pso",
+        "runs": 30,
+        "mean_test_accuracy": 0.7559343434343434,
+        "mean_test_spike_savings": 0.19796397324732284,
+        "test_passes_at_one_point": 7
+      },
+      {
+        "method": "local",
+        "runs": 30,
+        "mean_test_accuracy": 0.7660353535353535,
+        "mean_test_spike_savings": 0.17668051514447836,
+        "test_passes_at_one_point": 15
+      },
+      {
+        "method": "theta_only",
+        "runs": 30,
+        "mean_test_accuracy": 0.7516414141414142,
+        "mean_test_spike_savings": 0.1549745953772027,
+        "test_passes_at_one_point": 5
+      },
+      {
+        "method": "beta_only",
+        "runs": 30,
+        "mean_test_accuracy": 0.7638888888888888,
+        "mean_test_spike_savings": 0.1513729678583522,
+        "test_passes_at_one_point": 15
+      },
+      {
+        "method": "ga",
+        "runs": 30,
+        "mean_test_accuracy": 0.7641414141414141,
+        "mean_test_spike_savings": 0.15265168443897925,
+        "test_passes_at_one_point": 11
+      },
+      {
+        "method": "random",
+        "runs": 30,
+        "mean_test_accuracy": 0.7616161616161616,
+        "mean_test_spike_savings": 0.05330424163848635,
+        "test_passes_at_one_point": 17
+      }
+    ]
+  },
+  "runs": [
+    {
+      "method": "layer_wise",
+      "seed": 0,
+      "development_example_passes_per_variant": 2640,
+      "shared": {
+        "z": [
+          0.5,
+          0.0,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          1.0,
+          0.5
+        ],
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "accuracy_delta_pp": 2.651515151515149,
+        "spike_savings": 0.12354820017343426,
+        "spikes_per_clip": 462116.75757575757,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 27.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 40.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 39.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 40.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 37.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        },
+        "development_correct": 102,
+        "development_spike_savings": 0.12993732564225702
+      },
+      "routed": {
+        "slow_z": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.0,
+          0.5,
+          0.0,
+          1.0,
+          0.5
+        ],
+        "fast_z": [
+          0.5,
+          0.5,
+          0.5,
+          0.0,
+          0.5,
+          0.5,
+          1.0,
+          0.5,
+          1.0,
+          0.0,
+          1.0,
+          0.5
+        ],
+        "correct": 188.0,
+        "accuracy": 0.7121212121212122,
+        "accuracy_delta_pp": 0.0,
+        "spike_savings": 0.024481230183512115,
+        "spikes_per_clip": 514350.67045454547,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 27.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 11.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 37.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 35.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 39.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "matched_random": {
+        "correct": 186.43560606060606,
+        "accuracy": 0.7061954775022957,
+        "accuracy_delta_pp": -0.5925734618916434,
+        "spike_savings": 0.023454005166220204,
+        "spikes_per_clip": 514892.28368916444,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 25.12878787878788,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 11.871212121212121,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 35.69318181818182,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 35.56439393939394,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.43560606060606,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 38.74242424242424,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "hindsight_same_coverage_spike_savings": 0.025395787716241514,
+      "elapsed_s": 116.65601533302106
+    },
+    {
+      "method": "pso",
+      "seed": 0,
+      "development_example_passes_per_variant": 2640,
+      "shared": {
+        "z": [
+          0.5635266296326913,
+          0.4927644442759696,
+          0.48832000856544433,
+          0.4468049037418317,
+          0.5463566984140151,
+          0.5404586270643629,
+          0.5470094640904712,
+          0.4962790542563943,
+          0.45644928481299785,
+          0.6032330549927768,
+          0.5382014109040952,
+          0.6412472921149243
+        ],
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "accuracy_delta_pp": 2.651515151515149,
+        "spike_savings": 0.10050492515701193,
+        "spikes_per_clip": 474266.5227272727,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 26.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 13.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 40.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 36.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 41.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        },
+        "development_correct": 102,
+        "development_spike_savings": 0.10044970686661137
+      },
+      "routed": {
+        "slow_z": [
+          0.577707974119577,
+          0.6088131070947543,
+          0.48584762669016907,
+          0.4324847305750762,
+          0.5257513034323578,
+          0.5490668377499854,
+          0.4639082693829033,
+          0.3782790542563943,
+          0.47419679451853186,
+          0.5618895576053163,
+          0.5097330856410951,
+          0.6357079585064237
+        ],
+        "fast_z": [
+          0.5601763709741467,
+          0.48517657031963723,
+          0.5367405469676202,
+          0.465108368502538,
+          0.5664074278670789,
+          0.5228729689066685,
+          0.36610494590018455,
+          0.5225840568620898,
+          0.41285061445630883,
+          0.517377093381143,
+          0.4958949192530234,
+          0.5224846588546439
+        ],
+        "correct": 192.0,
+        "accuracy": 0.7272727272727273,
+        "accuracy_delta_pp": 1.5151515151515138,
+        "spike_savings": 0.09751421289850193,
+        "spikes_per_clip": 475843.4015151515,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 27.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 14.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 36.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 38.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "matched_random": {
+        "correct": 191.6931818181818,
+        "accuracy": 0.7261105371900827,
+        "accuracy_delta_pp": 1.3989325068870517,
+        "spike_savings": 0.09590398509927534,
+        "spikes_per_clip": 476692.4079861111,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 27.12878787878788,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 14.56439393939394,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 35.43560606060606,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.43560606060606,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 37.128787878787875,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "hindsight_same_coverage_spike_savings": 0.09881130940912475,
+      "elapsed_s": 116.66984891705215
+    },
+    {
+      "method": "plain_de",
+      "seed": 0,
+      "development_example_passes_per_variant": 2640,
+      "shared": {
+        "z": [
+          0.5555021828005439,
+          0.48743708302307065,
+          0.6101988090264883,
+          0.49621531739214625,
+          0.42797370647461164,
+          0.5170381922923392,
+          0.5895833334144419,
+          0.5787231137653799,
+          0.4007120079543664,
+          0.45876224394645987,
+          0.4664290221173408,
+          0.5054621930220279
+        ],
+        "correct": 194.0,
+        "accuracy": 0.7348484848484849,
+        "accuracy_delta_pp": 2.2727272727272707,
+        "spike_savings": 0.12171534219166913,
+        "spikes_per_clip": 463083.1477272727,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 26.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 40.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 34.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 43.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        },
+        "development_correct": 103,
+        "development_spike_savings": 0.1228549405839866
+      },
+      "routed": {
+        "slow_z": [
+          0.5555021828005439,
+          0.48249666688539633,
+          0.4826111973004175,
+          0.435330442506785,
+          0.4241214738214931,
+          0.47469598749046765,
+          0.524488538325574,
+          0.5834010695554142,
+          0.4368385850045019,
+          0.45876224394645987,
+          0.4652581381298744,
+          0.5281208056074416
+        ],
+        "fast_z": [
+          0.6344233108175448,
+          0.5129278983875006,
+          0.5479350810423167,
+          0.4984161616876028,
+          0.44242154898985653,
+          0.5109385544896086,
+          0.6006137806017404,
+          0.5186036833229595,
+          0.48468832100265336,
+          0.47517419691223345,
+          0.3517779440436946,
+          0.32828724257519604
+        ],
+        "correct": 184.0,
+        "accuracy": 0.696969696969697,
+        "accuracy_delta_pp": -1.5151515151515138,
+        "spike_savings": 0.13129198509503193,
+        "spikes_per_clip": 458033.7803030303,
+        "meets_empirical_floor": false,
+        "per_participant": {
+          "user24": {
+            "correct": 28.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 9.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 34.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 38.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 37.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "matched_random": {
+        "correct": 184.5151515151515,
+        "accuracy": 0.698921028466483,
+        "accuracy_delta_pp": -1.3200183654729192,
+        "spike_savings": 0.1297936360260118,
+        "spikes_per_clip": 458823.79775022966,
+        "meets_empirical_floor": false,
+        "per_participant": {
+          "user24": {
+            "correct": 26.69318181818182,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 11.43560606060606,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.43560606060606,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 32.69318181818182,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 38.128787878787875,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 37.128787878787875,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "hindsight_same_coverage_spike_savings": 0.13337995766596422,
+      "elapsed_s": 116.6846042079851
+    },
+    {
+      "method": "ga",
+      "seed": 0,
+      "development_example_passes_per_variant": 2640,
+      "shared": {
+        "z": [
+          0.5722776145321447,
+          0.50752098382087,
+          0.4773537995203547,
+          0.4262619698993264,
+          0.46338193394661287,
+          0.5176156098776039,
+          0.4539369069265125,
+          0.48326595401026295,
+          0.48726199920684177,
+          0.5432676467748646,
+          0.5171727298005073,
+          0.5284298167231937
+        ],
+        "correct": 193.0,
+        "accuracy": 0.7310606060606061,
+        "accuracy_delta_pp": 1.8939393939393923,
+        "spike_savings": 0.09606188953061978,
+        "spikes_per_clip": 476609.1515151515,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 28.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 13.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 40.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 36.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 37.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        },
+        "development_correct": 103,
+        "development_spike_savings": 0.09575822711199866
+      },
+      "routed": {
+        "slow_z": [
+          0.5722776145321447,
+          0.50752098382087,
+          0.4773537995203547,
+          0.4262619698993264,
+          0.46338193394661287,
+          0.5176156098776039,
+          0.4539369069265125,
+          0.48326595401026295,
+          0.48726199920684177,
+          0.5432676467748646,
+          0.5171727298005073,
+          0.5284298167231937
+        ],
+        "fast_z": [
+          0.5770857760621041,
+          0.519271314248672,
+          0.526434966094671,
+          0.38951958528469105,
+          0.5724284693338494,
+          0.5357099657891209,
+          0.4771276650795242,
+          0.5486958109322347,
+          0.5291657916948861,
+          0.5235305997324421,
+          0.4757590801826565,
+          0.54570861946153
+        ],
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "accuracy_delta_pp": 2.651515151515149,
+        "spike_savings": 0.1124668546262011,
+        "spikes_per_clip": 467959.49242424243,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 28.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 10.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 40.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 37.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 40.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 40.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "matched_random": {
+        "correct": 193.43560606060606,
+        "accuracy": 0.7327106290174472,
+        "accuracy_delta_pp": 2.0589416896235058,
+        "spike_savings": 0.1119904863172464,
+        "spikes_per_clip": 468210.6617165978,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 26.69318181818182,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.128787878787879,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 40.43560606060606,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 36.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.43560606060606,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 38.74242424242424,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "hindsight_same_coverage_spike_savings": 0.11270635098110704,
+      "elapsed_s": 101.14324233401567
+    },
+    {
+      "method": "afdc",
+      "seed": 0,
+      "development_example_passes_per_variant": 2640,
+      "shared": {
+        "z": [
+          0.5623070278821581,
+          0.5069541491490183,
+          0.506468505504311,
+          0.46167021088715504,
+          0.4676688833113442,
+          0.537656954455067,
+          0.3838536819959536,
+          0.43869211351270243,
+          0.45584920207550733,
+          0.4132081353051913,
+          0.4599802661495088,
+          0.49877423631333984
+        ],
+        "correct": 188.0,
+        "accuracy": 0.7121212121212122,
+        "accuracy_delta_pp": 0.0,
+        "spike_savings": 0.08993560481321217,
+        "spikes_per_clip": 479839.2878787879,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 28.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 36.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 35.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        },
+        "development_correct": 103,
+        "development_spike_savings": 0.08984571566455624
+      },
+      "routed": {
+        "slow_z": [
+          0.5713603725509451,
+          0.5112130756229125,
+          0.5269271970887792,
+          0.45284681114660275,
+          0.4732950971592671,
+          0.5539772009697355,
+          0.39966995884767165,
+          0.4335237685292679,
+          0.4529967627022441,
+          0.3661734811577644,
+          0.551991055410551,
+          0.5158154497048855
+        ],
+        "fast_z": [
+          0.5609376072252041,
+          0.6787593817246146,
+          0.5810076515089003,
+          0.17929135875110874,
+          0.6919839175757624,
+          0.5967637846454984,
+          0.39892988107320193,
+          0.6297897203173793,
+          0.5833598423392942,
+          0.5931578667273426,
+          0.5034023792609199,
+          0.6297994849243322
+        ],
+        "correct": 186.0,
+        "accuracy": 0.7045454545454546,
+        "accuracy_delta_pp": -0.7575757575757569,
+        "spike_savings": 0.11026405139453699,
+        "spikes_per_clip": 469120.9393939394,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 27.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 37.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 33.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 38.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "matched_random": {
+        "correct": 183.77272727272728,
+        "accuracy": 0.6961088154269973,
+        "accuracy_delta_pp": -1.6012396694214837,
+        "spike_savings": 0.11097961606778106,
+        "spikes_per_clip": 468743.6517590681,
+        "meets_empirical_floor": false,
+        "per_participant": {
+          "user24": {
+            "correct": 24.821969696969695,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 13.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 35.38636363636363,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 34.128787878787875,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 38.56439393939394,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 37.87121212121212,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "hindsight_same_coverage_spike_savings": 0.11355770998265158,
+      "elapsed_s": 128.85402112500742
+    },
+    {
+      "method": "local",
+      "seed": 0,
+      "development_example_passes_per_variant": 2640,
+      "shared": {
+        "z": [
+          0.5659742331476433,
+          0.4135237834788055,
+          0.5408037229940842,
+          0.4186276031588041,
+          0.38557891804594147,
+          0.588130552748574,
+          0.4854242256826389,
+          0.670150829047667,
+          0.4590795864372675,
+          0.40408729014442524,
+          0.31176957471867556,
+          0.4271156393188814
+        ],
+        "correct": 182.0,
+        "accuracy": 0.6893939393939394,
+        "accuracy_delta_pp": -2.2727272727272707,
+        "spike_savings": 0.1307031474901631,
+        "spikes_per_clip": 458344.25,
+        "meets_empirical_floor": false,
+        "per_participant": {
+          "user24": {
+            "correct": 26.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 13.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 32.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 37.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 36.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        },
+        "development_correct": 101,
+        "development_spike_savings": 0.13252534002656757
+      },
+      "routed": {
+        "slow_z": [
+          0.5559158154601718,
+          0.4240921725421096,
+          0.4895699109586217,
+          0.41023559378656094,
+          0.4284324678988303,
+          0.5592029483558152,
+          0.38110422207222805,
+          0.5943843519973276,
+          0.5153784053018269,
+          0.5053210078281095,
+          0.3616315317216638,
+          0.4238095609711019
+        ],
+        "fast_z": [
+          0.6458497040350292,
+          0.6914040092161067,
+          0.500883361187317,
+          0.33020509955504407,
+          0.6666065363387795,
+          0.533067111179539,
+          0.5974759663233641,
+          0.4812653051632377,
+          0.5947369008277087,
+          0.501217678180176,
+          0.4868332921211706,
+          0.33855673916536483
+        ],
+        "correct": 189.0,
+        "accuracy": 0.7159090909090909,
+        "accuracy_delta_pp": 0.37878787878787845,
+        "spike_savings": 0.12668495082479692,
+        "spikes_per_clip": 460462.8787878788,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 27.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 34.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 39.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "matched_random": {
+        "correct": 183.3068181818182,
+        "accuracy": 0.6943440082644629,
+        "accuracy_delta_pp": -1.7777203856749302,
+        "spike_savings": 0.12843152201896657,
+        "spikes_per_clip": 459541.9840880395,
+        "meets_empirical_floor": false,
+        "per_participant": {
+          "user24": {
+            "correct": 24.821969696969695,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.871212121212121,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 37.56439393939394,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 33.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 37.56439393939394,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 37.484848484848484,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "hindsight_same_coverage_spike_savings": 0.1354097102872862,
+      "elapsed_s": 128.88518358394504
+    },
+    {
+      "method": "random",
+      "seed": 0,
+      "development_example_passes_per_variant": 2640,
+      "shared": {
+        "z": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "correct": 188.0,
+        "accuracy": 0.7121212121212122,
+        "accuracy_delta_pp": 0.0,
+        "spike_savings": 0.0,
+        "spikes_per_clip": 527258.6098484849,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 27.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 37.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 35.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        },
+        "development_correct": 102,
+        "development_spike_savings": 0.0
+      },
+      "routed": {
+        "slow_z": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "fast_z": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "correct": 188.0,
+        "accuracy": 0.7121212121212122,
+        "accuracy_delta_pp": 0.0,
+        "spike_savings": 0.0,
+        "spikes_per_clip": 527258.6098484849,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 27.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 37.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 35.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "matched_random": {
+        "correct": 188.0,
+        "accuracy": 0.7121212121212122,
+        "accuracy_delta_pp": 0.0,
+        "spike_savings": 0.0,
+        "spikes_per_clip": 527258.6098484849,
+        "meets_empirical_floor": true,
+        "per_participant": {
+          "user24": {
+            "correct": 27.0,
+            "checkpoint_correct": 27,
+            "clips": 33
+          },
+          "user25": {
+            "correct": 12.0,
+            "checkpoint_correct": 12,
+            "clips": 22
+          },
+          "user26": {
+            "correct": 38.0,
+            "checkpoint_correct": 38,
+            "clips": 55
+          },
+          "user27": {
+            "correct": 37.0,
+            "checkpoint_correct": 37,
+            "clips": 44
+          },
+          "user28": {
+            "correct": 39.0,
+            "checkpoint_correct": 39,
+            "clips": 55
+          },
+          "user29": {
+            "correct": 35.0,
+            "checkpoint_correct": 35,
+            "clips": 55
+          }
+        }
+      },
+      "hindsight_same_coverage_spike_savings": 0.0,
+      "elapsed_s": 78.39801949996036
+    }
+  ]
+}

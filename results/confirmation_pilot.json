@@ -1,0 +1,1548 @@
+{
+  "dataset": "synthetic six-step, three-layer LIF recordings",
+  "max_accuracy_drop": 0.01,
+  "alpha": 0.05,
+  "search_groups_per_arm": 32,
+  "confirmation_groups": 2048,
+  "test_groups": 256,
+  "clips_per_group": 4,
+  "optimizer_config": {
+    "delta": 0.01,
+    "eta_theta": 0.85,
+    "eta_beta": 0.45,
+    "theta_lo": 0.001,
+    "beta_lo": 0.05,
+    "beta_hi": 0.99,
+    "n_agents": 6,
+    "n_generations": 9,
+    "f_max": 0.9,
+    "f_min": 0.4,
+    "cr": 0.9,
+    "alpha": 0.5,
+    "sigma": 0.08,
+    "pso_w_max": 0.72,
+    "pso_w_min": 0.4,
+    "pso_c1": 1.5,
+    "pso_c2": 1.5,
+    "pso_vmax": 0.25,
+    "ga_pc": 0.9,
+    "ga_eta_c": 15.0,
+    "ga_eta_m": 20.0
+  },
+  "scenarios": {
+    "unshifted": {
+      "target_vulnerable_group_probability": 0.0,
+      "summary": {
+        "source": {
+          "unconfirmed": {
+            "runs": 8,
+            "population_margin_violations": 0,
+            "mean_population_accuracy_drop": 0.0,
+            "mean_population_spike_reduction": 0.4621212121212121,
+            "mean_test_accuracy_drop": 0.0,
+            "mean_test_spike_reduction": 0.4621212121212121
+          },
+          "confirmed": {
+            "runs": 8,
+            "population_margin_violations": 0,
+            "mean_population_accuracy_drop": 0.0,
+            "mean_population_spike_reduction": 0.4621212121212121,
+            "mean_test_accuracy_drop": 0.0,
+            "mean_test_spike_reduction": 0.4621212121212121
+          },
+          "confirmed_candidates": 8
+        },
+        "target_grouped": {
+          "unconfirmed": {
+            "runs": 8,
+            "population_margin_violations": 0,
+            "mean_population_accuracy_drop": 0.0,
+            "mean_population_spike_reduction": 0.4621212121212121,
+            "mean_test_accuracy_drop": 0.0,
+            "mean_test_spike_reduction": 0.4621212121212121
+          },
+          "confirmed": {
+            "runs": 8,
+            "population_margin_violations": 0,
+            "mean_population_accuracy_drop": 0.0,
+            "mean_population_spike_reduction": 0.4621212121212121,
+            "mean_test_accuracy_drop": 0.0,
+            "mean_test_spike_reduction": 0.4621212121212121
+          },
+          "confirmed_candidates": 8
+        }
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 57344,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.977931834649477,
+                  0.5397614699778451,
+                  0.716406717369968,
+                  0.5469132296366142,
+                  0.4725896802849146,
+                  0.616462220867708
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.5757575757575757,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.5757575757575757
+              },
+              "confirmed": {
+                "z": [
+                  0.977931834649477,
+                  0.5397614699778451,
+                  0.716406717369968,
+                  0.5469132296366142,
+                  0.4725896802849146,
+                  0.616462220867708
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.5757575757575757,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.5757575757575757
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 57344,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.977931834649477,
+                  0.5397614699778451,
+                  0.716406717369968,
+                  0.5469132296366142,
+                  0.4725896802849146,
+                  0.616462220867708
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.5757575757575757,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.5757575757575757
+              },
+              "confirmed": {
+                "z": [
+                  0.977931834649477,
+                  0.5397614699778451,
+                  0.716406717369968,
+                  0.5469132296366142,
+                  0.4725896802849146,
+                  0.616462220867708
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.5757575757575757,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.5757575757575757
+              }
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 69632,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.9448753396493743,
+                  0.9083295312526422,
+                  0.5367185405000104,
+                  0.3818122366041939,
+                  0.4233226213679619,
+                  0.4405462881385095
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.48484848484848486,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.48484848484848486
+              },
+              "confirmed": {
+                "z": [
+                  0.9448753396493743,
+                  0.9083295312526422,
+                  0.5367185405000104,
+                  0.3818122366041939,
+                  0.4233226213679619,
+                  0.4405462881385095
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.48484848484848486,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.48484848484848486
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 69632,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.9448753396493743,
+                  0.9083295312526422,
+                  0.5367185405000104,
+                  0.3818122366041939,
+                  0.4233226213679619,
+                  0.4405462881385095
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.48484848484848486,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.48484848484848486
+              },
+              "confirmed": {
+                "z": [
+                  0.9448753396493743,
+                  0.9083295312526422,
+                  0.5367185405000104,
+                  0.3818122366041939,
+                  0.4233226213679619,
+                  0.4405462881385095
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.48484848484848486,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.48484848484848486
+              }
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 98304,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5160428240046541,
+                  0.4134998910729059,
+                  0.42883619698786096,
+                  0.009581940618721925,
+                  0.7964944550234017,
+                  0.650896571559876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.2727272727272727,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.2727272727272727
+              },
+              "confirmed": {
+                "z": [
+                  0.5160428240046541,
+                  0.4134998910729059,
+                  0.42883619698786096,
+                  0.009581940618721925,
+                  0.7964944550234017,
+                  0.650896571559876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.2727272727272727,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.2727272727272727
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 98304,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5160428240046541,
+                  0.4134998910729059,
+                  0.42883619698786096,
+                  0.009581940618721925,
+                  0.7964944550234017,
+                  0.650896571559876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.2727272727272727,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.2727272727272727
+              },
+              "confirmed": {
+                "z": [
+                  0.5160428240046541,
+                  0.4134998910729059,
+                  0.42883619698786096,
+                  0.009581940618721925,
+                  0.7964944550234017,
+                  0.650896571559876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.2727272727272727,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.2727272727272727
+              }
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 24576,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.8166589186299574,
+                  0.05915501068385864,
+                  0.4774894470572408,
+                  0.5217176334366598,
+                  0.42546460932453134,
+                  0.388044669910621
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.8181818181818181,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.8181818181818181
+              },
+              "confirmed": {
+                "z": [
+                  0.8166589186299574,
+                  0.05915501068385864,
+                  0.4774894470572408,
+                  0.5217176334366598,
+                  0.42546460932453134,
+                  0.388044669910621
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.8181818181818181,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.8181818181818181
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 24576,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.8166589186299574,
+                  0.05915501068385864,
+                  0.4774894470572408,
+                  0.5217176334366598,
+                  0.42546460932453134,
+                  0.388044669910621
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.8181818181818181,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.8181818181818181
+              },
+              "confirmed": {
+                "z": [
+                  0.8166589186299574,
+                  0.05915501068385864,
+                  0.4774894470572408,
+                  0.5217176334366598,
+                  0.42546460932453134,
+                  0.388044669910621
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.8181818181818181,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.8181818181818181
+              }
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 24576,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.9831992585478275,
+                  0.1928537534824289,
+                  0.8576493743790942,
+                  0.4590500945518226,
+                  0.5200876433970154,
+                  0.011954227205172644
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.8181818181818181,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.8181818181818181
+              },
+              "confirmed": {
+                "z": [
+                  0.9831992585478275,
+                  0.1928537534824289,
+                  0.8576493743790942,
+                  0.4590500945518226,
+                  0.5200876433970154,
+                  0.011954227205172644
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.8181818181818181,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.8181818181818181
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 24576,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.9831992585478275,
+                  0.1928537534824289,
+                  0.8576493743790942,
+                  0.4590500945518226,
+                  0.5200876433970154,
+                  0.011954227205172644
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.8181818181818181,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.8181818181818181
+              },
+              "confirmed": {
+                "z": [
+                  0.9831992585478275,
+                  0.1928537534824289,
+                  0.8576493743790942,
+                  0.4590500945518226,
+                  0.5200876433970154,
+                  0.011954227205172644
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.8181818181818181,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.8181818181818181
+              }
+            }
+          ]
+        },
+        {
+          "seed": 5,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 86016,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5949014152585046,
+                  0.05711469690644594,
+                  0.5288010975451177,
+                  0.856161267455897,
+                  0.5847273811471099,
+                  0.5281279922193876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.36363636363636365,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.36363636363636365
+              },
+              "confirmed": {
+                "z": [
+                  0.5949014152585046,
+                  0.05711469690644594,
+                  0.5288010975451177,
+                  0.856161267455897,
+                  0.5847273811471099,
+                  0.5281279922193876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.36363636363636365,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.36363636363636365
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 86016,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5949014152585046,
+                  0.05711469690644594,
+                  0.5288010975451177,
+                  0.856161267455897,
+                  0.5847273811471099,
+                  0.5281279922193876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.36363636363636365,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.36363636363636365
+              },
+              "confirmed": {
+                "z": [
+                  0.5949014152585046,
+                  0.05711469690644594,
+                  0.5288010975451177,
+                  0.856161267455897,
+                  0.5847273811471099,
+                  0.5281279922193876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.36363636363636365,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.36363636363636365
+              }
+            }
+          ]
+        },
+        {
+          "seed": 6,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 106496,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.703530148020957,
+                  0.7027493877041301,
+                  0.46929951437308104,
+                  0.4215180304267886,
+                  0.5047173809608767,
+                  0.4732812499091986
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.21212121212121215,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.21212121212121215
+              },
+              "confirmed": {
+                "z": [
+                  0.703530148020957,
+                  0.7027493877041301,
+                  0.46929951437308104,
+                  0.4215180304267886,
+                  0.5047173809608767,
+                  0.4732812499091986
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.21212121212121215,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.21212121212121215
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 106496,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.703530148020957,
+                  0.7027493877041301,
+                  0.46929951437308104,
+                  0.4215180304267886,
+                  0.5047173809608767,
+                  0.4732812499091986
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.21212121212121215,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.21212121212121215
+              },
+              "confirmed": {
+                "z": [
+                  0.703530148020957,
+                  0.7027493877041301,
+                  0.46929951437308104,
+                  0.4215180304267886,
+                  0.5047173809608767,
+                  0.4732812499091986
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.21212121212121215,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.21212121212121215
+              }
+            }
+          ]
+        },
+        {
+          "seed": 7,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 114688,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5268805349858036,
+                  0.19671599239707616,
+                  0.6388964158007487,
+                  0.7487851778889217,
+                  0.1899663082610319,
+                  0.39558499591252283
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.1515151515151515,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.1515151515151515
+              },
+              "confirmed": {
+                "z": [
+                  0.5268805349858036,
+                  0.19671599239707616,
+                  0.6388964158007487,
+                  0.7487851778889217,
+                  0.1899663082610319,
+                  0.39558499591252283
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.1515151515151515,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.1515151515151515
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 135168,
+                "candidate_spikes": 114688,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5268805349858036,
+                  0.19671599239707616,
+                  0.6388964158007487,
+                  0.7487851778889217,
+                  0.1899663082610319,
+                  0.39558499591252283
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.1515151515151515,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.1515151515151515
+              },
+              "confirmed": {
+                "z": [
+                  0.5268805349858036,
+                  0.19671599239707616,
+                  0.6388964158007487,
+                  0.7487851778889217,
+                  0.1899663082610319,
+                  0.39558499591252283
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.1515151515151515,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.1515151515151515
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "participant_shift": {
+      "target_vulnerable_group_probability": 0.2,
+      "summary": {
+        "source": {
+          "unconfirmed": {
+            "runs": 8,
+            "population_margin_violations": 7,
+            "mean_population_accuracy_drop": 0.08749999999999998,
+            "mean_population_spike_reduction": 0.47029702970297027,
+            "mean_test_accuracy_drop": 0.09130859375,
+            "mean_test_spike_reduction": 0.4707248450033354
+          },
+          "confirmed": {
+            "runs": 8,
+            "population_margin_violations": 0,
+            "mean_population_accuracy_drop": 0.0,
+            "mean_population_spike_reduction": 0.033415841584158404,
+            "mean_test_accuracy_drop": 0.0,
+            "mean_test_spike_reduction": 0.03340433772269559
+          },
+          "confirmed_candidates": 1
+        },
+        "target_grouped": {
+          "unconfirmed": {
+            "runs": 8,
+            "population_margin_violations": 0,
+            "mean_population_accuracy_drop": 0.0,
+            "mean_population_spike_reduction": 0.07714521452145212,
+            "mean_test_accuracy_drop": 0.0,
+            "mean_test_spike_reduction": 0.07711487670199223
+          },
+          "confirmed": {
+            "runs": 8,
+            "population_margin_violations": 0,
+            "mean_population_accuracy_drop": 0.0,
+            "mean_population_spike_reduction": 0.07714521452145212,
+            "mean_test_accuracy_drop": 0.0,
+            "mean_test_spike_reduction": 0.07711487670199223
+          },
+          "confirmed_candidates": 7
+        }
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.106201171875,
+                "upper_drop": 0.1268882931420956,
+                "checkpoint_spikes": 123423,
+                "candidate_spikes": 51254,
+                "accepted": false
+              },
+              "unconfirmed": {
+                "z": [
+                  0.977931834649477,
+                  0.5397614699778451,
+                  0.716406717369968,
+                  0.5469132296366142,
+                  0.4725896802849146,
+                  0.616462220867708
+                ],
+                "test_drop": 0.10546875,
+                "test_spike_reduction": 0.5846612255473507,
+                "population_drop": 0.09999999999999998,
+                "population_spike_reduction": 0.5841584158415841
+              },
+              "confirmed": {
+                "z": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.0
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 7,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 123423,
+                "candidate_spikes": 119762,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5078941345641769,
+                  0.4930283507107282,
+                  0.5316026283406762,
+                  0.5019056817167171,
+                  0.4708847026829211,
+                  0.519012504071235
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.029667055318046365,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.02970297029702962
+              },
+              "confirmed": {
+                "z": [
+                  0.5078941345641769,
+                  0.4930283507107282,
+                  0.5316026283406762,
+                  0.5019056817167171,
+                  0.4708847026829211,
+                  0.519012504071235
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.029667055318046365,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.02970297029702962
+              }
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.096435546875,
+                "upper_drop": 0.11668875583443773,
+                "checkpoint_spikes": 124503,
+                "candidate_spikes": 62917,
+                "accepted": false
+              },
+              "unconfirmed": {
+                "z": [
+                  0.9448753396493743,
+                  0.9083295312526422,
+                  0.5367185405000104,
+                  0.3818122366041939,
+                  0.4233226213679619,
+                  0.4405462881385095
+                ],
+                "test_drop": 0.115234375,
+                "test_spike_reduction": 0.49676534012938645,
+                "population_drop": 0.09999999999999998,
+                "population_spike_reduction": 0.49504950495049505
+              },
+              "confirmed": {
+                "z": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.0
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 7,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 124503,
+                "candidate_spikes": 124503,
+                "accepted": false
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.0
+              },
+              "confirmed": {
+                "z": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.0
+              }
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 123612,
+                "candidate_spikes": 90600,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5160428240046541,
+                  0.4134998910729059,
+                  0.42883619698786096,
+                  0.009581940618721925,
+                  0.7964944550234017,
+                  0.650896571559876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.2672347017815647,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.26732673267326723
+              },
+              "confirmed": {
+                "z": [
+                  0.5160428240046541,
+                  0.4134998910729059,
+                  0.42883619698786096,
+                  0.009581940618721925,
+                  0.7964944550234017,
+                  0.650896571559876
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.2672347017815647,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.26732673267326723
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 6,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 123612,
+                "candidate_spikes": 112608,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5157418586652985,
+                  0.46291799224232694,
+                  0.44791574077382273,
+                  0.24801375367660372,
+                  0.6789796531643808,
+                  0.6078893218057233
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.08907823392718828,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.08910891089108908
+              },
+              "confirmed": {
+                "z": [
+                  0.5157418586652985,
+                  0.46291799224232694,
+                  0.44791574077382273,
+                  0.24801375367660372,
+                  0.6789796531643808,
+                  0.6078893218057233
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.08907823392718828,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.08910891089108908
+              }
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.108154296875,
+                "upper_drop": 0.128923036195619,
+                "checkpoint_spikes": 123207,
+                "candidate_spikes": 21918,
+                "accepted": false
+              },
+              "unconfirmed": {
+                "z": [
+                  0.8166589186299574,
+                  0.05915501068385864,
+                  0.4774894470572408,
+                  0.5217176334366598,
+                  0.42546460932453134,
+                  0.388044669910621
+                ],
+                "test_drop": 0.107421875,
+                "test_spike_reduction": 0.822075141132957,
+                "population_drop": 0.09999999999999998,
+                "population_spike_reduction": 0.8217821782178217
+              },
+              "confirmed": {
+                "z": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.0
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 4,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 123207,
+                "candidate_spikes": 112248,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5124582210657371,
+                  0.4677788363527179,
+                  0.5538975091558185,
+                  0.40516771932103995,
+                  0.49677755221407444,
+                  0.5436847331996286
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0889624294335215,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.08910891089108908
+              },
+              "confirmed": {
+                "z": [
+                  0.5124582210657371,
+                  0.4677788363527179,
+                  0.5538975091558185,
+                  0.40516771932103995,
+                  0.49677755221407444,
+                  0.5436847331996286
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0889624294335215,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.08910891089108908
+              }
+            }
+          ]
+        },
+        {
+          "seed": 4,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.099853515625,
+                "upper_drop": 0.1202636377281875,
+                "checkpoint_spikes": 124125,
+                "candidate_spikes": 22122,
+                "accepted": false
+              },
+              "unconfirmed": {
+                "z": [
+                  0.9831992585478275,
+                  0.1928537534824289,
+                  0.8576493743790942,
+                  0.4590500945518226,
+                  0.5200876433970154,
+                  0.011954227205172644
+                ],
+                "test_drop": 0.09765625,
+                "test_spike_reduction": 0.8216904670011579,
+                "population_drop": 0.09999999999999998,
+                "population_spike_reduction": 0.8217821782178217
+              },
+              "confirmed": {
+                "z": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.0
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 3,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 124125,
+                "candidate_spikes": 102003,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.472413850455522,
+                  0.45539787351568917,
+                  0.690690792570939,
+                  0.29421119524971395,
+                  0.6625745025398841,
+                  0.3377915394527798
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.1783095329988421,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.17821782178217815
+              },
+              "confirmed": {
+                "z": [
+                  0.472413850455522,
+                  0.45539787351568917,
+                  0.690690792570939,
+                  0.29421119524971395,
+                  0.6625745025398841,
+                  0.3377915394527798
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.1783095329988421,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.17821782178217815
+              }
+            }
+          ]
+        },
+        {
+          "seed": 5,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.104248046875,
+                "upper_drop": 0.12485187640943916,
+                "checkpoint_spikes": 123639,
+                "candidate_spikes": 77049,
+                "accepted": false
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5949014152585046,
+                  0.05711469690644594,
+                  0.5288010975451177,
+                  0.856161267455897,
+                  0.5847273811471099,
+                  0.5281279922193876
+                ],
+                "test_drop": 0.091796875,
+                "test_spike_reduction": 0.37511998464196583,
+                "population_drop": 0.09999999999999998,
+                "population_spike_reduction": 0.3762376237623761
+              },
+              "confirmed": {
+                "z": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.0
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 3,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 123639,
+                "candidate_spikes": 116301,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5035447101740517,
+                  0.3469654853640744,
+                  0.6215542728194619,
+                  0.7549590378534271,
+                  0.5588626947334456,
+                  0.4554789636930671
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.05951238241505086,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.05940594059405946
+              },
+              "confirmed": {
+                "z": [
+                  0.5035447101740517,
+                  0.3469654853640744,
+                  0.6215542728194619,
+                  0.7549590378534271,
+                  0.5588626947334456,
+                  0.4554789636930671
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.05951238241505086,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.05940594059405946
+              }
+            }
+          ]
+        },
+        {
+          "seed": 6,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.093994140625,
+                "upper_drop": 0.11413178582365344,
+                "checkpoint_spikes": 124773,
+                "candidate_spikes": 96486,
+                "accepted": false
+              },
+              "unconfirmed": {
+                "z": [
+                  0.703530148020957,
+                  0.7027493877041301,
+                  0.46929951437308104,
+                  0.4215180304267886,
+                  0.5047173809608767,
+                  0.4732812499091986
+                ],
+                "test_drop": 0.11328125,
+                "test_spike_reduction": 0.23000652315720804,
+                "population_drop": 0.09999999999999998,
+                "population_spike_reduction": 0.2277227722772277
+              },
+              "confirmed": {
+                "z": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.0
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 5,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 124773,
+                "candidate_spikes": 113640,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.47705566620382917,
+                  0.46751152894223375,
+                  0.8304102970935808,
+                  0.5952733812173521,
+                  0.4706326559356896,
+                  0.3802174261967016
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.08884540117416828,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.08910891089108908
+              },
+              "confirmed": {
+                "z": [
+                  0.47705566620382917,
+                  0.46751152894223375,
+                  0.8304102970935808,
+                  0.5952733812173521,
+                  0.4706326559356896,
+                  0.3802174261967016
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.08884540117416828,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.08910891089108908
+              }
+            }
+          ]
+        },
+        {
+          "seed": 7,
+          "searches": [
+            {
+              "search_population": "source",
+              "search_vulnerable_groups": 0,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.099609375,
+                "upper_drop": 0.12000847359564668,
+                "checkpoint_spikes": 124152,
+                "candidate_spikes": 103264,
+                "accepted": false
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5268805349858036,
+                  0.19671599239707616,
+                  0.6388964158007487,
+                  0.7487851778889217,
+                  0.1899663082610319,
+                  0.39558499591252283
+                ],
+                "test_drop": 0.099609375,
+                "test_spike_reduction": 0.16824537663509243,
+                "population_drop": 0.09999999999999998,
+                "population_spike_reduction": 0.16831683168316824
+              },
+              "confirmed": {
+                "z": [
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.0,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.0
+              }
+            },
+            {
+              "search_population": "target_grouped",
+              "search_vulnerable_groups": 8,
+              "search_floor_held": true,
+              "search_evaluations": 60,
+              "confirmation": {
+                "n_units": 2048,
+                "mean_drop": 0.0,
+                "upper_drop": 0.008409756124018092,
+                "checkpoint_spikes": 124152,
+                "candidate_spikes": 113904,
+                "accepted": true
+              },
+              "unconfirmed": {
+                "z": [
+                  0.5118294542446092,
+                  0.2844599389443034,
+                  0.6353913948571319,
+                  0.718702221866415,
+                  0.25474554083192824,
+                  0.4495250819976251
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.08254397834912042,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.08250825082508251
+              },
+              "confirmed": {
+                "z": [
+                  0.5118294542446092,
+                  0.2844599389443034,
+                  0.6353913948571319,
+                  0.718702221866415,
+                  0.25474554083192824,
+                  0.4495250819976251
+                ],
+                "test_drop": 0.0,
+                "test_spike_reduction": 0.08254397834912042,
+                "population_drop": 0.0,
+                "population_spike_reduction": 0.08250825082508251
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

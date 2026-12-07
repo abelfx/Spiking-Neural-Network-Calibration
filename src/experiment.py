@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
 from afdc import (
     AFDCConfig,
+    SearchResult,
     decode,
     floor_correct_count,
     run_afdc,
@@ -18,6 +20,7 @@ from afdc import (
     run_local_gaussian,
     run_random_search,
 )
+from confirmation import Confirmation, assess_candidate
 from lif import adam_train, direct_bp_calibrate, init_weights, predict_chunk, run_from_current
 
 H1 = 64
@@ -185,13 +188,16 @@ def build_evaluator(frames, labels, weights, idx, batch=1024, cfg=None):
     theta0 = thetas.astype(np.float64)
     beta0 = betas.astype(np.float64)
 
-    def evaluate(z):
+    def outcomes(z):
         th, bt = decode(z, theta0, beta0, cfg)
         spikes, pred, sop, _, _, _ = run_from_current(
             current, w2, b2, w3, b3, bt.astype(np.float32), th.astype(np.float32), active
         )
-        correct = int((pred == ordered_labels).sum())
-        return int(spikes), correct, int(sop)
+        return int(spikes), pred == ordered_labels, int(sop)
+
+    def evaluate(z):
+        spikes, correct, sop = outcomes(z)
+        return spikes, int(correct.sum()), sop
 
     def eval_raw(th, bt):
         spikes, pred, sop, int_sop, lsp, _ = run_from_current(
@@ -213,12 +219,74 @@ def build_evaluator(frames, labels, weights, idx, batch=1024, cfg=None):
 
     evaluate.eval_raw = eval_raw
     evaluate.layer_stats = layer_stats
+    evaluate.outcomes = outcomes
     evaluate.n_examples = n
     evaluate.dim = 6
     evaluate.theta0 = theta0
     evaluate.beta0 = beta0
     evaluate.cfg = cfg
     return evaluate
+
+
+@dataclass(frozen=True)
+class ConfirmedSearch:
+    candidate: SearchResult
+    confirmation: Confirmation
+    selected_z: np.ndarray
+
+
+def run_confirmed_afdc(
+    frames, labels, weights, search_idx, confirmation_idx, *, seed, cfg=None, groups=None, alpha=0.05
+):
+    """Search one split and confirm the frozen candidate on a disjoint split.
+
+    Callers supply confirmation data held out of checkpoint fitting and
+    selection. The evaluator scores the same recordings for both settings.
+    """
+    cfg = cfg or AFDCConfig()
+    search_idx = np.asarray(search_idx)
+    confirmation_idx = np.asarray(confirmation_idx)
+    for idx in (search_idx, confirmation_idx):
+        if (
+            idx.ndim != 1
+            or idx.dtype.kind not in "iu"
+            or not idx.size
+            or idx.min() < 0
+            or idx.max() >= len(labels)
+            or np.unique(idx).size != idx.size
+        ):
+            raise ValueError("Each split must contain distinct, valid recording indices")
+    if np.intersect1d(search_idx, confirmation_idx).size:
+        raise ValueError("Search and confirmation recordings must be disjoint")
+
+    confirmation_groups = None
+    if groups is not None:
+        groups = np.asarray(groups)
+        if groups.shape != (len(labels),) or groups.dtype.kind not in "iuUS":
+            raise ValueError("Expected one integer or string group ID per recording")
+        confirmation_groups = groups[confirmation_idx]
+        if np.intersect1d(groups[search_idx], confirmation_groups).size:
+            raise ValueError("Search and confirmation groups must be disjoint")
+
+    search_eval = build_evaluator(frames, labels, weights, search_idx, cfg=cfg)
+    checkpoint = np.full(search_eval.dim, 0.5)
+    theta, beta = decode(checkpoint, search_eval.theta0, search_eval.beta0, cfg)
+    if not (np.array_equal(theta, search_eval.theta0) and np.array_equal(beta, search_eval.beta0)):
+        raise ValueError("The calibration bounds must contain the exact checkpoint")
+    candidate = run_one("afdc", search_eval, seed, cfg)
+
+    confirmation_eval = build_evaluator(frames, labels, weights, confirmation_idx, cfg=cfg)
+    base_spikes, base_correct, _ = confirmation_eval.outcomes(checkpoint)
+    candidate_spikes, candidate_correct, _ = confirmation_eval.outcomes(candidate.z)
+    confirmation = assess_candidate(
+        (base_spikes, base_correct),
+        (candidate_spikes, candidate_correct),
+        max_drop=cfg.delta,
+        alpha=alpha,
+        groups=confirmation_groups,
+    )
+    selected_z = candidate.z.copy() if confirmation.accepted else checkpoint
+    return ConfirmedSearch(candidate, confirmation, selected_z)
 
 
 def run_one(method, evaluate, seed, cfg):

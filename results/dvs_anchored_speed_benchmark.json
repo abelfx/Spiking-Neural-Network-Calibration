@@ -1,0 +1,638 @@
+{
+  "status": "complete",
+  "data_source": "/Users/apple/projects/class/snn/Spiking-Neural-Network-Calibration/results/dvs_full_benchmark.json",
+  "development_clips": 110,
+  "test_clips": 264,
+  "test_participants": [
+    "user24",
+    "user25",
+    "user26",
+    "user27",
+    "user28",
+    "user29"
+  ],
+  "common_shared_anchor_method": "layer_wise",
+  "shared_z": [
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5
+  ],
+  "anchor_selected_on_development_only": true,
+  "shared_development_correct": 102,
+  "checkpoint_test_correct": 188,
+  "checkpoint_test_spikes": 527258.6098484849,
+  "test_empirical_floor_correct": 186,
+  "shared_test_correct": 195,
+  "shared_test_spike_saving": 0.12354820017343426,
+  "complement_evaluations": 24,
+  "development_objective": "minimum spike cost with hindsight per-case routing, at no accuracy loss vs shared",
+  "gate_family": "threshold on count of active pooled bins in the first three frames, fitted on development only",
+  "runs": [
+    {
+      "method": "layer_wise",
+      "shared_z": [
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5
+      ],
+      "candidate_z": [
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.0,
+        1.0,
+        0.5
+      ],
+      "search_evaluations": 24,
+      "development_oracle_routed": 32,
+      "development_gate_routed": 5,
+      "development_gate_incremental_spike_savings": 0.028253071165111332,
+      "gate": {
+        "direction": "high",
+        "cutoff": 14085,
+        "test_routed": 25
+      },
+      "shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 462116.75757575757,
+        "spike_savings_vs_checkpoint": 0.12354820017343426,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0
+      },
+      "routed": {
+        "correct": 186.0,
+        "accuracy": 0.7045454545454546,
+        "spikes_per_clip": 434433.8522727273,
+        "spike_savings_vs_checkpoint": 0.1760516677052122,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -9.0
+      },
+      "random_routing_expected": {
+        "correct": 181.64772727272728,
+        "accuracy": 0.6880595730027549,
+        "spikes_per_clip": 431103.98568067036,
+        "spike_savings_vs_checkpoint": 0.18236710102362463,
+        "passes_checkpoint_empirical_floor": false,
+        "correct_vs_shared": -13.35227272727272
+      },
+      "hindsight_no_accuracy_loss_over_shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 311646.3484848485,
+        "spike_savings_vs_checkpoint": 0.4089307549204281,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0,
+        "test_routed": 123
+      },
+      "search_and_evaluation_seconds": 59.468417791998945
+    },
+    {
+      "method": "pso",
+      "shared_z": [
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5
+      ],
+      "candidate_z": [
+        0.6465170492856469,
+        0.0,
+        0.5662292660430662,
+        0.41691096519868975,
+        0.6182744107190277,
+        0.4510502888349499,
+        0.7226751687239032,
+        0.3040218266889684,
+        0.486318593411829,
+        0.6949631253395383,
+        0.9572234169313432,
+        0.45897747146424195
+      ],
+      "search_evaluations": 24,
+      "development_oracle_routed": 80,
+      "development_gate_routed": 5,
+      "development_gate_incremental_spike_savings": 0.010281030742431696,
+      "gate": {
+        "direction": "high",
+        "cutoff": 14085,
+        "test_routed": 25
+      },
+      "shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 462116.75757575757,
+        "spike_savings_vs_checkpoint": 0.12354820017343426,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0
+      },
+      "routed": {
+        "correct": 188.0,
+        "accuracy": 0.7121212121212122,
+        "spikes_per_clip": 452004.3787878788,
+        "spike_savings_vs_checkpoint": 0.14272736310978673,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -7.0
+      },
+      "random_routing_expected": {
+        "correct": 189.79166666666669,
+        "accuracy": 0.7189078282828284,
+        "spikes_per_clip": 450382.3309228651,
+        "spike_savings_vs_checkpoint": 0.1458037431531204,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -5.208333333333314
+      },
+      "hindsight_no_accuracy_loss_over_shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 363219.13257575757,
+        "spike_savings_vs_checkpoint": 0.3111176834454469,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0,
+        "test_routed": 209
+      },
+      "search_and_evaluation_seconds": 63.43673004198354
+    },
+    {
+      "method": "plain_de",
+      "shared_z": [
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5
+      ],
+      "candidate_z": [
+        0.6751747191076507,
+        0.0,
+        0.4405200600516953,
+        0.32120261953169477,
+        0.39397346013568785,
+        0.45193246843453294,
+        0.4001027368889445,
+        0.5728359836128532,
+        0.4637692492059871,
+        0.5432676467748646,
+        0.9543110052711353,
+        0.5715773343964301
+      ],
+      "search_evaluations": 24,
+      "development_oracle_routed": 76,
+      "development_gate_routed": 5,
+      "development_gate_incremental_spike_savings": 0.008266050888155352,
+      "gate": {
+        "direction": "high",
+        "cutoff": 14085,
+        "test_routed": 25
+      },
+      "shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 462116.75757575757,
+        "spike_savings_vs_checkpoint": 0.12354820017343426,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0
+      },
+      "routed": {
+        "correct": 193.0,
+        "accuracy": 0.7310606060606061,
+        "spikes_per_clip": 453861.10984848486,
+        "spike_savings_vs_checkpoint": 0.13920588232990982,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -2.0
+      },
+      "random_routing_expected": {
+        "correct": 190.17045454545456,
+        "accuracy": 0.7203426308539945,
+        "spikes_per_clip": 452164.60501320014,
+        "spike_savings_vs_checkpoint": 0.14242347764954277,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -4.829545454545439
+      },
+      "hindsight_no_accuracy_loss_over_shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 376934.7916666667,
+        "spike_savings_vs_checkpoint": 0.28510453006166336,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0,
+        "test_routed": 213
+      },
+      "search_and_evaluation_seconds": 63.440490292035975
+    },
+    {
+      "method": "ga",
+      "shared_z": [
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5
+      ],
+      "candidate_z": [
+        0.5975174606737257,
+        0.015041967641739928,
+        0.4405200600516953,
+        0.4262619698993264,
+        0.46338193394661287,
+        0.5176156098776039,
+        0.4192305453169011,
+        0.46266208020335464,
+        0.48726199920684177,
+        0.5432676467748646,
+        1.0,
+        0.5284298167231937
+      ],
+      "search_evaluations": 24,
+      "development_oracle_routed": 102,
+      "development_gate_routed": 25,
+      "development_gate_incremental_spike_savings": 0.02492105631784114,
+      "gate": {
+        "direction": "high",
+        "cutoff": 11207,
+        "test_routed": 87
+      },
+      "shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 462116.75757575757,
+        "spike_savings_vs_checkpoint": 0.12354820017343426,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0
+      },
+      "routed": {
+        "correct": 190.0,
+        "accuracy": 0.7196969696969697,
+        "spikes_per_clip": 444630.0984848485,
+        "spike_savings_vs_checkpoint": 0.15671344160198886,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -5.0
+      },
+      "random_routing_expected": {
+        "correct": 191.04545454545453,
+        "accuracy": 0.7236570247933883,
+        "spikes_per_clip": 442918.48420282366,
+        "spike_savings_vs_checkpoint": 0.15995969353615203,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -3.9545454545454675
+      },
+      "hindsight_no_accuracy_loss_over_shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 406216.5340909091,
+        "spike_savings_vs_checkpoint": 0.22956870404137908,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0,
+        "test_routed": 252
+      },
+      "search_and_evaluation_seconds": 50.569545541889966
+    },
+    {
+      "method": "afdc",
+      "shared_z": [
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5
+      ],
+      "candidate_z": [
+        0.7664578363658111,
+        0.04784512558482801,
+        0.693451392251361,
+        0.5464332759956053,
+        0.4629161709982763,
+        0.6016779139146776,
+        0.570736356358064,
+        0.49401419078226905,
+        0.40778333412615053,
+        0.1927611263133242,
+        1.0,
+        0.5129705231544227
+      ],
+      "search_evaluations": 24,
+      "development_oracle_routed": 42,
+      "development_gate_routed": 5,
+      "development_gate_incremental_spike_savings": 0.014818268670964252,
+      "gate": {
+        "direction": "high",
+        "cutoff": 14085,
+        "test_routed": 25
+      },
+      "shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 462116.75757575757,
+        "spike_savings_vs_checkpoint": 0.12354820017343426,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0
+      },
+      "routed": {
+        "correct": 188.0,
+        "accuracy": 0.7121212121212122,
+        "spikes_per_clip": 447443.61363636365,
+        "spike_savings_vs_checkpoint": 0.15137732171895146,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -7.0
+      },
+      "random_routing_expected": {
+        "correct": 183.44696969696972,
+        "accuracy": 0.6948748852157944,
+        "spikes_per_clip": 445128.81816747016,
+        "spike_savings_vs_checkpoint": 0.15576756860284524,
+        "passes_checkpoint_empirical_floor": false,
+        "correct_vs_shared": -11.553030303030283
+      },
+      "hindsight_no_accuracy_loss_over_shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 367207.6818181818,
+        "spike_savings_vs_checkpoint": 0.30355299096262445,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0,
+        "test_routed": 142
+      },
+      "search_and_evaluation_seconds": 69.79729091702029
+    },
+    {
+      "method": "local",
+      "shared_z": [
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5
+      ],
+      "candidate_z": [
+        0.6377564490021339,
+        0.0,
+        0.47421988064222415,
+        0.09904643850386183,
+        0.5041724736611425,
+        0.8277803189524338,
+        0.41384030504509506,
+        0.5387400110390308,
+        0.37440713938606285,
+        0.21183854784006248,
+        0.2631066013429786,
+        0.40274331741409186
+      ],
+      "search_evaluations": 24,
+      "development_oracle_routed": 82,
+      "development_gate_routed": 3,
+      "development_gate_incremental_spike_savings": 0.005735722478581229,
+      "gate": {
+        "direction": "low",
+        "cutoff": 5282,
+        "test_routed": 2
+      },
+      "shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 462116.75757575757,
+        "spike_savings_vs_checkpoint": 0.12354820017343426,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0
+      },
+      "routed": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 461284.7765151515,
+        "spike_savings_vs_checkpoint": 0.12512613753674284,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0
+      },
+      "random_routing_expected": {
+        "correct": 194.64393939393938,
+        "accuracy": 0.7372876492194673,
+        "spikes_per_clip": 461343.8009641873,
+        "spike_savings_vs_checkpoint": 0.12501419161887006,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -0.3560606060606233
+      },
+      "hindsight_no_accuracy_loss_over_shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 377927.88636363635,
+        "spike_savings_vs_checkpoint": 0.2832210241721055,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0,
+        "test_routed": 217
+      },
+      "search_and_evaluation_seconds": 69.48784541606437
+    },
+    {
+      "method": "random",
+      "shared_z": [
+        0.5,
+        0.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        0.5
+      ],
+      "candidate_z": [
+        0.6153851114812539,
+        0.0,
+        0.997209935789211,
+        0.9808353387762301,
+        0.6855419844806947,
+        0.6504592762678163,
+        0.6884467305709401,
+        0.3889214239791038,
+        0.13509650502241122,
+        0.7214883401940817,
+        1.0,
+        0.31024187555895566
+      ],
+      "search_evaluations": 24,
+      "development_oracle_routed": 62,
+      "development_gate_routed": 3,
+      "development_gate_incremental_spike_savings": 0.007618217641001679,
+      "gate": {
+        "direction": "low",
+        "cutoff": 5282,
+        "test_routed": 2
+      },
+      "shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 462116.75757575757,
+        "spike_savings_vs_checkpoint": 0.12354820017343426,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0
+      },
+      "routed": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 461055.20454545453,
+        "spike_savings_vs_checkpoint": 0.12556154430945143,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0
+      },
+      "random_routing_expected": {
+        "correct": 194.30303030303028,
+        "accuracy": 0.7359963269054177,
+        "spikes_per_clip": 461115.1839990817,
+        "spike_savings_vs_checkpoint": 0.12544778712747873,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": -0.6969696969697168
+      },
+      "hindsight_no_accuracy_loss_over_shared": {
+        "correct": 195.0,
+        "accuracy": 0.7386363636363636,
+        "spikes_per_clip": 376016.5037878788,
+        "spike_savings_vs_checkpoint": 0.28684615715249795,
+        "passes_checkpoint_empirical_floor": true,
+        "correct_vs_shared": 0.0,
+        "test_routed": 172
+      },
+      "search_and_evaluation_seconds": 49.84163425001316
+    }
+  ],
+  "speed": {
+    "dense_conv_linear_flops_per_clip": 1090575360,
+    "shape_count_by_profile": {
+      "checkpoint": 1090575360,
+      "shared": 1090575360,
+      "layer_wise": 1090575360,
+      "pso": 1090575360,
+      "plain_de": 1090575360,
+      "ga": 1090575360,
+      "afdc": 1090575360,
+      "local": 1090575360,
+      "random": 1090575360
+    },
+    "torch_profiler_count_by_profile": {
+      "checkpoint": 1090575360,
+      "shared": 1090575360,
+      "complement": 1090575360
+    },
+    "batch": 1,
+    "cpu_threads": 4,
+    "repetitions": 3,
+    "distinct_test_clips": 59,
+    "timing_from_binned_tensor": true,
+    "router_overhead_included_in_latency": true,
+    "latency": {
+      "checkpoint": {
+        "n": 177,
+        "median_ms": 7.546542,
+        "p90_ms": 8.1475914
+      },
+      "shared": {
+        "n": 177,
+        "median_ms": 7.50725,
+        "p90_ms": 7.996341999999999
+      },
+      "layer_wise": {
+        "n": 177,
+        "median_ms": 7.558334,
+        "p90_ms": 7.975375,
+        "speed_subset_routed_count": 6
+      },
+      "pso": {
+        "n": 177,
+        "median_ms": 7.559,
+        "p90_ms": 7.9928748,
+        "speed_subset_routed_count": 6
+      },
+      "plain_de": {
+        "n": 177,
+        "median_ms": 7.547375,
+        "p90_ms": 8.0407672,
+        "speed_subset_routed_count": 6
+      },
+      "ga": {
+        "n": 177,
+        "median_ms": 7.542167,
+        "p90_ms": 8.0607664,
+        "speed_subset_routed_count": 20
+      },
+      "afdc": {
+        "n": 177,
+        "median_ms": 7.51875,
+        "p90_ms": 8.0168582,
+        "speed_subset_routed_count": 6
+      },
+      "local": {
+        "n": 177,
+        "median_ms": 7.541083,
+        "p90_ms": 7.985900200000001,
+        "speed_subset_routed_count": 0
+      },
+      "random": {
+        "n": 177,
+        "median_ms": 7.544958,
+        "p90_ms": 8.052058800000001,
+        "speed_subset_routed_count": 0
+      }
+    }
+  }
+}
