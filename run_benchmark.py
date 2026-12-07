@@ -227,7 +227,7 @@ def search(dataset: str, methods=None, workers: int = 4, force: bool = False):
 
 def main():
     if len(sys.argv) < 2:
-        raise SystemExit("usage: run_section4.py prepare|train|search|direct_bp|all [nmnist|dvs] [methods...]")
+        raise SystemExit("usage: run_benchmark.py prepare|train|search|direct_bp|all [nmnist|dvs] [methods...]")
     command = sys.argv[1]
     rest = sys.argv[2:]
     force = "--force" in rest

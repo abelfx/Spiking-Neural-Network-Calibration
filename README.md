@@ -43,7 +43,7 @@ The full write-up is `docs/Proposed_Solution_and_Experimentation_Sections_3_4.pd
 ## Layout
 
 ```
-src/                 AFDC, PSO, GA, random, local search, LIF, stats, report writer
+src/                 AFDC, probe-seeded search, PSO, GA, random, local search, LIF, stats, report writer
 tests/               unit tests, including the Section 3 numerical walkthrough
 checkpoints/         frozen fully connected N-MNIST and DVS128 checkpoints
 models/              epoch-60 convolutional DVS checkpoint and its training log
@@ -56,7 +56,7 @@ results/conv_dvs/    convolutional DVS logs, including combined_afdc.json
 results/dvs/         fully connected DVS logs; Section 4 does not read them
 figures/             boxplots and ablations (pdf, svg, png)
 data/processed/      split indices, labels, and encoding metadata
-run_section4.py      prepare | train | search | all, for the fully connected nets
+run_benchmark.py     prepare | train | search | all, for the fully connected nets
 docs/                Sections 3 and 4 (PDF, TeX, and the Overleaf zip)
 ```
 
@@ -80,11 +80,11 @@ These commands do not need the raw datasets. The frame tensors are not in git. T
 python3 -m unittest discover -s tests -v
 ```
 
-`write_section4.py` is stopped. It still reads the fully connected logs and would overwrite the convolutional DVS section, so it exits before writing. Section 4 in `docs/` is the current paper.
+`build_manuscript.py` is stopped. It still reads the fully connected logs and would overwrite the convolutional DVS section, so it exits before writing. The experiments section in `docs/` is the current paper.
 
 ## Rerun the fully connected search
 
-Put the official archives in `data/` and leave the DVS128 archives compressed. The loader reads them from the tar.gz. Expected MD5 checksums are in `run_section4.py`:
+Put the official archives in `data/` and leave the DVS128 archives compressed. The loader reads them from the tar.gz. Expected MD5 checksums are in `run_benchmark.py`:
 
 ```
 nmnist_train.zip   20959b8e626244a1b502305a9e6e2031
@@ -96,14 +96,14 @@ dvs_test.tar.gz    56070e45dadaa85fff82e0fbfbc06de5
 N-MNIST is the saccade-converted dataset of Orchard et al. (Frontiers in Neuroscience, 2015). DVS128 Gesture is the IBM event-camera gesture set of Amir et al. (CVPR 2017).
 
 ```bash
-python3 run_section4.py prepare nmnist
-python3 run_section4.py train nmnist
-python3 run_section4.py search nmnist
+python3 run_benchmark.py prepare nmnist
+python3 run_benchmark.py train nmnist
+python3 run_benchmark.py search nmnist
 ```
 
 `search` skips a seed whose log already has 620 evaluations and a held floor. Training uses seed 2026 and does not read the validation split. The test split is read only after a search returns.
 
-The convolutional DVS calibration is the Kaggle notebook, not `run_section4.py`. On one Tesla T4 it takes about 7.1 hours (about 122 seconds per seed).
+The convolutional DVS calibration is the Kaggle notebook, not `run_benchmark.py`. On one Tesla T4 it takes about 7.1 hours (about 122 seconds per seed).
 
 ## Not in this repository
 

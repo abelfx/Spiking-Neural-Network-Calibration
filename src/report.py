@@ -1,4 +1,4 @@
-"""Build Section 4 and its figures directly from the saved 30-seed JSON logs.
+"""Build the experiments section and its figures from the saved run logs.
 
 Every numeral in the generated TeX is taken from those logs or from the fixed
 protocol. The writer records every numeral it emits in a `Ledger`, and `audit`
@@ -864,7 +864,7 @@ def _render_ablation_section(summary: dict, ledger: Ledger, fig_prefix: str) -> 
     return "\n\n".join(body_lines)
 
 
-def write_section4_body(summary: dict, fig_prefix: str = "../figures"):
+def write_experiment_section(summary: dict, fig_prefix: str = "../figures"):
     ledger = Ledger()
     machine = summary["machine"]
     cfg = summary["protocol"]
@@ -937,7 +937,7 @@ def write_section4_body(summary: dict, fig_prefix: str = "../figures"):
 
 
 def write_tex(path: Path, summary: dict, fig_prefix: str = "../figures"):
-    body, tokens = write_section4_body(summary, fig_prefix=fig_prefix)
+    body, tokens = write_experiment_section(summary, fig_prefix=fig_prefix)
     allowed = set(tokens)
     document = f"""\\documentclass[11pt,a4paper]{{article}}
 \\usepackage[margin=1in]{{geometry}}

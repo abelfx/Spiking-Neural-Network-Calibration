@@ -1,7 +1,7 @@
-"""Write Section 4, the unified Sections 3+4 manuscript, and the Overleaf submission zip.
+"""Build the experiments section, the combined manuscript, and the Overleaf zip.
 
-Every empirical numeral in Section 4 is produced directly from the saved 30-seed
-JSON logs and verified by `audit` / `audit_body` in `src/report.py`.
+Every number in the experiments section is read from the saved logs and checked
+by `audit` / `audit_body` in `src/report.py`.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
-from report import audit, audit_body, build_summary, write_figures, write_section4_body, write_tex  # noqa: E402
+from report import audit, audit_body, build_summary, write_figures, write_experiment_section, write_tex  # noqa: E402
 
 
 def machine_record():
@@ -209,7 +209,7 @@ def main():
 
     # 3. Unified Sections 3 + 4 TeX
     sec3_body = extract_section3_body(DOCS / "section3_proposed_methodology.tex")
-    sec4_root_body, sec4_root_tokens = write_section4_body(summary, fig_prefix="../figures")
+    sec4_root_body, sec4_root_tokens = write_experiment_section(summary, fig_prefix="../figures")
     audit_body(sec4_root_body, sec4_root_tokens)
     unified_root_tex = build_unified_main(
         sec3_body,
@@ -224,7 +224,7 @@ def main():
         shutil.rmtree(pkg_dir)
     (pkg_dir / "figures").mkdir(parents=True, exist_ok=True)
 
-    sec4_pkg_body, sec4_pkg_tokens = write_section4_body(summary, fig_prefix="figures")
+    sec4_pkg_body, sec4_pkg_tokens = write_experiment_section(summary, fig_prefix="figures")
     audit_body(sec4_pkg_body, sec4_pkg_tokens)
 
     (pkg_dir / "section3_methodology.tex").write_text(sec3_body + "\n")
