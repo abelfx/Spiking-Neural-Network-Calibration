@@ -35,7 +35,6 @@ from lif import (  # noqa: E402
     predict_chunk,
     smooth_spike,
 )
-from report import Ledger, _sentence_for_gap, audit_body  # noqa: E402
 from statsutil import exact_wilcoxon_p_no_ties, holm, wilcoxon_signed_rank  # noqa: E402
 
 
@@ -312,22 +311,6 @@ class AccountingTest(unittest.TestCase):
         adam_train(Recorder(), labels, weights, steps=1, lr=0.01, rng=np.random.default_rng(0), batch_size=2, index=index)
         self.assertTrue(set(seen).issubset({0, 1, 2}))
         self.assertGreater(len(seen), 0)
-
-
-class ReportTest(unittest.TestCase):
-    def test_audit_rejects_unlogged_numeral(self):
-        ledger = Ledger()
-        body = ledger.use("Mean spikes fell from 180.00 to 120.50 across 30 seeds.")
-        audit_body(body, ledger.tokens)
-        with self.assertRaises(RuntimeError):
-            audit_body(body + " Unlogged 99.99.", ledger.tokens)
-
-    def test_sentence_for_gap_enforces_direction(self):
-        cmp_low = {"p": 0.0001, "p_holm": 0.0005, "afdc_wins": 28, "n_nonzero": 30}
-        s_low = _sentence_for_gap("Constrained PSO", 100.0, 110.0, cmp_low, "validation spike total")
-        self.assertIn("lower", s_low)
-        s_high = _sentence_for_gap("Constrained PSO", 120.0, 110.0, cmp_low, "validation spike total")
-        self.assertIn("higher", s_high)
 
 
 if __name__ == "__main__":

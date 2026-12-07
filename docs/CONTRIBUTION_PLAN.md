@@ -82,8 +82,6 @@ Use the saved runs to write which methods had lower spike counts, which differen
 
 Files:
 
-- `$R/src/report.py`
-- `$R/build_manuscript.py`
 - `$R/results/summary.json`
 - `$R/figures/`
 - `$R/docs/section4_experiments.tex`
@@ -94,7 +92,7 @@ Files:
 - `$R/docs/Overleaf_Sections_3_4_Submission.zip`
 - `$R/docs/CONTRIBUTION_PLAN.md`
 
-`build_manuscript.py` is stopped. It still reads the fully connected DVS logs and would overwrite the convolutional section, so it must not be run to regenerate the paper. Two commits fit this job when they are actually separate: the report code, then Section 4 with the figures and the submission bundle. Do not recommit a PDF on its own.
+One commit covers Section 4, the figures, and the submission bundle. Do not recommit a PDF on its own.
 
 When building the combined manuscript, copy Section 3 from person 4's source. Do not rewrite it.
 
@@ -113,4 +111,4 @@ Raw archives and the binned frame tensors stay out of git. Person 1's README say
 
 Aim for 2 meaningful commits per person only when there are two distinct changes. One solid commit is better than five tiny ones that split a single correction. Keep a fix and its test together. Do not recommit existing checkpoints, logs, or PDFs just to raise the count.
 
-Persons 1, 2, 3, and 5 each have one commit. Persons 4 and 6 can have two, code then prose, and only when those are separate changes.
+Persons 1, 2, 3, 5, and 6 each have one commit. Person 4 can have two, the solvers and then Section 3, and only when those are separate changes.

@@ -43,7 +43,7 @@ The full write-up is `docs/Proposed_Solution_and_Experimentation_Sections_3_4.pd
 ## Layout
 
 ```
-src/                 AFDC, probe-seeded search, PSO, GA, random, local search, LIF, stats, report writer
+src/                 AFDC, probe-seeded search, PSO, GA, random search, local search, LIF, stats
 tests/               unit tests, including the Section 3 numerical walkthrough
 checkpoints/         frozen fully connected N-MNIST and DVS128 checkpoints
 models/              epoch-60 convolutional DVS checkpoint and its training log
@@ -80,7 +80,7 @@ These commands do not need the raw datasets. The frame tensors are not in git. T
 python3 -m unittest discover -s tests -v
 ```
 
-`build_manuscript.py` is stopped. It still reads the fully connected logs and would overwrite the convolutional DVS section, so it exits before writing. The experiments section in `docs/` is the current paper.
+The experiments section in `docs/` is the current paper.
 
 ## Rerun the fully connected search
 
