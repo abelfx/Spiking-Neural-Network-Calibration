@@ -66,6 +66,9 @@ Storn, R., Price, K.: Differential evolution -- a simple and efficient heuristic
 \bibitem[30]{das2011}
 Das, S., Suganthan, P.N.: Differential evolution: a survey of the state-of-the-art. IEEE Transactions on Evolutionary Computation 15(1), 4--31 (2011).
 
+\bibitem[32]{deb2000}
+Deb, K.: An efficient constraint handling method for genetic algorithms. Computer Methods in Applied Mechanics and Engineering 186(2--4), 311--338 (2000).
+
 \bibitem[31]{kennedy1995}
 Kennedy, J., Eberhart, R.: Particle swarm optimization. In: Proc. IEEE International Conference on Neural Networks, vol.~4, pp.~1942--1948 (1995).
 \end{thebibliography}"""

@@ -36,7 +36,9 @@ On DVS128, AFDC cuts validation spikes by 20.89% versus the checkpoint (p < 0.00
 
 Joint threshold-and-leak search beats threshold-only and leak-only calibration on both datasets (Holm p < 0.001). On N-MNIST, removing scale decay, anchor repair, or layer-paired crossover does not separate from full AFDC.
 
-The full write-up is `docs/Proposed_Solution_and_Experimentation_Sections_3_4.pdf`. `docs/Overleaf_Sections_3_4_Submission.zip` is the Overleaf upload.
+On the same convolutional checkpoint, one additional DVS run keeps the AFDC update and adds probe seeding and midpoint retries inside the same 620 evaluations. Mean validation spike reduction is 11.37% at evaluation 48 and 21.67% at evaluation 620, against 9.14% and 20.89% for the logged AFDC curves. The full-budget paired test is p = 0.510, with 15 seeds lower and 15 higher. The validation floor held on all 30 seeds. That log is `results/conv_dvs/combined_afdc.json`.
+
+The full write-up is `docs/Proposed_Solution_and_Experimentation_Sections_3_4.pdf`. The same PDF is `paper_section_3_4.pdf`. `docs/Overleaf_Sections_3_4_Submission.zip` is the Overleaf upload. The public archive of the source, configuration, checkpoints, split indices, and saved logs is https://github.com/fevenissayas/ST-AI-2026-Group8-AFDC-SNN-Experiment.
 
 ## Layout
 
@@ -45,9 +47,12 @@ src/                 AFDC, PSO, GA, random, local search, LIF, stats, report wri
 tests/               unit tests, including the Section 3 numerical walkthrough
 checkpoints/         frozen fully connected N-MNIST and DVS128 checkpoints
 models/              epoch-60 convolutional DVS checkpoint and its training log
-notebooks/           Kaggle notebook that calibrates models/conv_dvs.pt
+notebooks/dvs_train.ipynb
+                     Kaggle notebook for the seven-method convolutional search
+notebooks/dvs_combined_afdc.ipynb
+                     Kaggle notebook for the probe-seeded DVS comparison
 results/nmnist/      30-seed logs for the N-MNIST experiment in Section 4
-results/conv_dvs/    210-run convolutional DVS log used by Section 4
+results/conv_dvs/    convolutional DVS logs, including combined_afdc.json
 results/dvs/         fully connected DVS logs; Section 4 does not read them
 figures/             boxplots and ablations (pdf, svg, png)
 data/processed/      split indices, labels, and encoding metadata
@@ -55,7 +60,7 @@ run_section4.py      prepare | train | search | all, for the fully connected net
 docs/                Sections 3 and 4 (PDF, TeX, and the Overleaf zip)
 ```
 
-`notebooks/dvs_train.ipynb` is the notebook that produced `results/conv_dvs/conv_dvs_search.json`. It does not train. It loads `models/conv_dvs.pt` and runs the calibration search. The frame zip for that notebook is `data/dvs_processed_for_colab.zip`, which is not committed.
+`notebooks/dvs_train.ipynb` produced `results/conv_dvs/conv_dvs_search.json`. It does not train. It loads `models/conv_dvs.pt` and runs the seven-method calibration. `notebooks/dvs_combined_afdc.ipynb` produced `results/conv_dvs/combined_afdc.json` on that same checkpoint. The frame zip for both notebooks is `data/dvs_processed_for_colab.zip`, which is not committed.
 
 ## Setup
 

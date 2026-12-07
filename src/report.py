@@ -892,7 +892,10 @@ def write_section4_body(summary: dict, fig_prefix: str = "../figures"):
             f"Uniform random search evaluates the checkpoint at evaluation 1 followed by {cfg['budget'] - 1} uniform draws in $[0,1]^{{{cfg['dim']}}}$; the $(1+1)$ local Gaussian walk perturbs its current best feasible point with $\\mathcal{{N}}(0, {cfg['sigma']:.2f}^{{2}} I_{{{cfg['dim']}}})$. "
             f"Direct Backprop optimizes the same 6 neuron parameters $(\\vartheta, \\beta)$ with frozen weights by surrogate-gradient Adam on the fit split, for {summary['datasets']['nmnist']['direct_bp']['epochs']} epochs on N-MNIST and {summary['datasets']['dvs']['direct_bp']['epochs']} epochs on DVS128 Gesture, at each of six spike-rate penalty weights $\\lambda$. "
             f"All optimizers, the 3-layer LIF forward/backward engine, and the statistical tests were implemented from scratch in Python and NumPy {machine['numpy']} without external metaheuristic libraries and executed on {machine['cpu_count']} CPU threads ({machine['mem_total_gib']:.1f} GiB RAM, no GPU). "
-            "In accordance with open-science reproducibility standards, the complete from-scratch NumPy source code, deterministic split indices, frozen checkpoints, and all 600 per-seed stochastic JSON run logs plus Direct Backprop sweeps are included in the companion repository."
+            "The source code, configuration files, frozen checkpoints, split indices, and saved evaluation logs are publicly archived at "
+            "https://github.com/fevenissayas/ST-AI-2026-Group8-AFDC-SNN-Experiment. "
+            "N-MNIST and DVS128 Gesture are the public datasets of Orchard et al.\\ and Amir et al. "
+            "The archive records the checksums of those recordings and the preparation code that rebuilds the frames and the training/validation splits."
         )
     )
     parts.append(_render_dataset_table(summary, ledger))

@@ -68,7 +68,7 @@ AFDC takes a checkpoint whose weights are already trained and treats those weigh
 \draw[arr] (e) -- (f);
 \draw[arr] (e.east) -- ++(0.65,0) |- node[pos=0.25, right, align=left] {Repeat\\$t=1,\ldots,T$} (c.east);
 \end{tikzpicture}
-\caption{System architecture of Accuracy-Floored Differential Calibration (AFDC), from the frozen SNN checkpoint to the calibrated layer-wise threshold and leak parameters. Bound repair executes before the forward pass without invoking the network, and the sealed test split never enters the loop.}
+\caption{System architecture of Accuracy-Floored Differential Calibration (AFDC), from the frozen SNN checkpoint to the calibrated layer-wise threshold and leak parameters. Bound repair executes before the forward pass without invoking the network, and the test split never enters the loop.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -140,7 +140,7 @@ The optimization problem solved by the population is
 \end{aligned}
 \label{eq:problem}
 \end{equation}
-The checkpoint itself is feasible, since \(g(\tfrac12\mathbf{1}) = -\delta < 0\). A weighted penalty \(S(z) + \lambda\, g(z)\) is not used. Any \(\lambda > 0\) would allow a further loss of accuracy to buy a further reduction in spikes, which is the exchange Section~2 separates from a preset floor. The floor stays a constraint. The comparison below is the fitness rule that enforces it.
+The checkpoint itself is feasible, since \(g(\tfrac12\mathbf{1}) = -\delta < 0\). A weighted penalty \(S(z) + \lambda\, g(z)\) is not used, because that form requires a penalty coefficient. The floor stays a constraint, and the comparison below enforces it.
 
 \subsubsection{Comparison rule}
 
@@ -151,14 +151,14 @@ Let a trial \(y\) and a parent \(z\) be two evaluated agents. The trial dominate
 \item \(g(y) \le 0\), \(g(z) \le 0\), \(S(y) = S(z)\), and \(A(y) > A(z)\).
 \item \(g(y) > 0\), \(g(z) > 0\), and \(g(y) < g(z)\).
 \end{enumerate}
-Rule~(i) is the floor: an infeasible trial never replaces a feasible parent. Rule~(ii) is the objective: among agents that meet the floor, the smaller spike total wins. Rule~(iii) breaks an exact spike tie toward higher accuracy and does not trade a nonzero increase in spikes for accuracy. Rule~(iv) applies only while both agents miss the floor; because the floor value is constant, \(g(y) < g(z)\) is the same statement as \(A(y) > A(z)\). If none of the four holds, the parent is kept. In particular, an equal feasible pair is kept as it is, so a tie does not move the population.
+Rule~(i) is the floor: an infeasible trial never replaces a feasible parent. Rule~(ii) is the objective: among agents that meet the floor, the smaller spike total wins. Rule~(iii) breaks an exact spike tie toward higher accuracy and does not trade a nonzero increase in spikes for accuracy. Rule~(iv) applies only while both agents miss the floor; because the floor value is constant, \(g(y) < g(z)\) is the same statement as \(A(y) > A(z)\). Rules~(i), (ii), and~(iv) are Deb's feasibility ranking \cite{deb2000}. Rule~(iii) is the tie-break used in this implementation. If none of the four holds, the parent is kept. In particular, an equal feasible pair is kept as it is, so a tie does not move the population.
 
 The procedure returns the agent that wins this comparison against every other retained agent, decoded by \eqref{eq:decode-th}--\eqref{eq:decode-beta}. If no trial ever wins, that agent is the checkpoint. AFDC is therefore allowed to report that the checkpoint was not improved. It cannot return a network that violates the floor unless the checkpoint itself did, and the checkpoint does not.
 
 \subsection{Agent State Update Equations}
 \label{sec:updates}
 
-An agent is one normalized vector \(z_{i} \in [0,1]^{D}\) together with the triple \((S_{i}, A_{i}, E_{i})\) from its most recent evaluation. A population of \(N \ge 4\) agents is required so that a target and two distinct donors exist. Donor indices and crossover draws are the only randomness inside a generation. The forward pass has none. Independent runs differ by the seed of this generator.
+An agent is one normalized vector \(z_{i} \in [0,1]^{D}\) together with the triple \((S_{i}, A_{i}, E_{i})\) from its most recent evaluation. A population of \(N \ge 3\) agents supplies a target and two distinct donors. The runs below use \(N = 20\). Donor indices and crossover draws are the only randomness inside a generation. The forward pass has none. Independent runs differ by the seed of this generator.
 
 \subsubsection{Initialization}
 
@@ -207,7 +207,7 @@ m_{i,\ell} & \text{if } u_{i,\ell} \le CR \text{ or } \ell = \ell_{i}^{\star},\\
 \end{cases}
 \label{eq:crossover}
 \end{equation}
-where \(m_{i,\ell}\) and \((z_{i})_{\ell}\) denote the threshold--leak pair of layer \(\ell\), not a single scalar. The forced layer guarantees that the trial is not a copy of the parent. Pairing keeps a new threshold from being attached to a stale leak of the same layer. With only a few spiking layers, a low crossover rate would often change one layer and leave the rest untouched; \(CR\) is therefore set high, and the floor, not the crossover rate, is what rejects a harmful joint step. Binomial crossover on scalar coordinates is the operation introduced with differential evolution \cite{storn1997}. The layer pair is the change required by a two-parameter neuron.
+where \(m_{i,\ell}\) and \((z_{i})_{\ell}\) denote the threshold--leak pair of layer \(\ell\), not a single scalar. The forced layer copies that layer's mutant pair into the trial. Pairing keeps a new threshold from being attached to a stale leak of the same layer. With only a few spiking layers, a low crossover rate would often change one layer and leave the rest untouched; \(CR\) is therefore set high, and the floor, not the crossover rate, is what rejects a harmful joint step. Binomial crossover on scalar coordinates is the operation introduced with differential evolution \cite{storn1997}. The layer pair is the change required by a two-parameter neuron.
 
 \subsubsection{Bound repair}
 
@@ -314,7 +314,7 @@ The same budget expression is the experimental control. A comparison between AFD
 \subsection{Step-by-Step Numerical Walkthrough}
 \label{sec:walk}
 
-This trace applies \eqref{eq:scale}--\eqref{eq:selection} to one agent for one generation. The formulas and the fixed settings are those of AFDC. The population is cut to \(N = 4\), the smallest population in which a target and two distinct donors exist, and the network is cut to one spiking layer, so \(D = 2\). The generation index is \(t = 6\) of the real horizon \(T = 30\), which makes \(F_{t}\) an exact tenth. The forward-pass outputs are stipulated so the comparison can be checked by hand. They are not measurements.
+This trace applies \eqref{eq:scale}--\eqref{eq:selection} to one agent for one generation. The formulas and the fixed settings are those of AFDC. The population is cut to \(N = 4\), and the network is cut to one spiking layer, so \(D = 2\). The generation index is \(t = 6\) of the real horizon \(T = 30\), which makes \(F_{t}\) an exact tenth. The forward-pass outputs are stipulated so the comparison can be checked by hand. They are not measurements.
 
 At the start of the generation the best agent is still the unmodified checkpoint. Its trained neuron in this illustration is \(\vartheta^{0} = 1.00\) and \(\beta^{0} = 0.80\). The safety bounds do not alter any decoded value below. The stipulated checkpoint result is \(A_{\ckpt} = 0.900\) and \(S = 400\), so the floor is \(A_{\ckpt} - \delta = 0.890\).
 
@@ -426,7 +426,7 @@ The generation has then spent one forward pass on agent~2. A full generation at 
 \subsection{From-Scratch Algorithmic Engine}
 \label{sec:algorithm}
 
-Algorithms~\ref{alg:afdc} and~\ref{alg:eval} implement Sections~\ref{sec:formulation} and~\ref{sec:updates} exactly. The population arrays, donor draws, mutation, layer-paired crossover, bound repair, and comparison are part of the calibration code. They must not be delegated to an external metaheuristic library such as DEAP, NiaPy, or PySwarms. A spiking-network library may execute the forward pass inside \textsc{Evaluate}, because that pass is the definition of \(\evalcost\), not the optimizer. The returned agent is feasible by the guarantee in Section~\ref{sec:selection}. On the two datasets, the integer spike total is also reported as a per-sample mean, and \(E/|\Dval|\) is reported beside it without entering \(\prec\).
+Algorithms~\ref{alg:afdc} and~\ref{alg:eval} implement Sections~\ref{sec:formulation} and~\ref{sec:updates} exactly. The population arrays, donor draws, mutation, layer-paired crossover, bound repair, and comparison are part of the calibration code. They must not be delegated to an external metaheuristic library such as DEAP, NiaPy, or PySwarms. A spiking-network library may execute the forward pass inside \textsc{Evaluate}, because that pass is the definition of \(\evalcost\), not the optimizer. The returned agent is feasible by the guarantee in Section~\ref{sec:selection}. On both datasets the integer spike total is reported as a per-sample mean. Synaptic operations are reported for N-MNIST. \(E\) does not enter \(\prec\).
 
 Table~\ref{tab:properties} is the design check against the five properties in Section~2. Each property is a consequence of the update, not a result to be asserted after an experiment. Whether the retained agent also spikes less than the checkpoint on held-out test data is a separate question. The procedure can return the checkpoint, and an experimental section has to count that outcome rather than replace it.
 
@@ -453,7 +453,7 @@ P5 & Selection enforces a maximum loss relative to the starting model, set befor
 \label{alg:afdc}
 \small
 \begin{algorithmic}[1]
-\Require Frozen checkpoint \((W,b)\); trained \((\vartheta_{\ell}^{0},\beta_{\ell}^{0})_{\ell=1}^{L}\); validation set \(\Dval\); drop \(\delta\); \(N \ge 4\); \(T\); parameters in Table~\ref{tab:settings}
+\Require Frozen checkpoint \((W,b)\); trained \((\vartheta_{\ell}^{0},\beta_{\ell}^{0})_{\ell=1}^{L}\); validation set \(\Dval\); drop \(\delta\); \(N \ge 3\); \(T\); parameters in Table~\ref{tab:settings}
 \Ensure Best feasible \((\vartheta,\beta)\), with its \(S\), \(A\), and \(E\)
 \State $D \gets 2L,\quad z^{\ckpt} \gets (\tfrac12,\ldots,\tfrac12) \in [0,1]^{D}$
 \State \(z_{1} \gets z^{\ckpt}\)
@@ -582,6 +582,9 @@ Storn, R., Price, K.: Differential evolution -- a simple and efficient heuristic
 
 \bibitem[30]{das2011}
 Das, S., Suganthan, P.N.: Differential evolution: a survey of the state-of-the-art. IEEE Transactions on Evolutionary Computation 15(1), 4--31 (2011).
+
+\bibitem[32]{deb2000}
+Deb, K.: An efficient constraint handling method for genetic algorithms. Computer Methods in Applied Mechanics and Engineering 186(2--4), 311--338 (2000).
 \end{thebibliography}
 
 \end{document}

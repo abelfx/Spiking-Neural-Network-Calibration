@@ -8,6 +8,7 @@ venv/
 *.aux
 *.log
 !results/conv_dvs/conv_dvs_search.log
+!results/conv_dvs/combined_afdc.log
 *.out
 *.toc
 *.fls
